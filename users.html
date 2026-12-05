@@ -1,0 +1,1008 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Users · UEBA-SIEM</title>
+  <meta name="description" content="UEBA-SIEM detection console: behavioural baselines, weighted rules, correlated incidents.">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230e1116'/%3E%3Cpath d='M7 9h18M7 16h18M7 23h11' stroke='%23f2efe6' stroke-width='3'/%3E%3Cpath d='M24 21l3 3-3 3' stroke='%23ff4b26' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+</head>
+<body class="page-users">
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-text"><strong>UEBA·SIEM</strong><span>detection console</span></span>
+    </a>
+
+    <nav class="nav">
+      <a class="nav-item " href="index.html"><span class="n">01</span>Overview</a>
+      <a class="nav-item " href="incidents.html"><span class="n">02</span>Incidents<span class="nav-count">53</span></a>
+      <a class="nav-item is-active" href="users.html"><span class="n">03</span>Users</a>
+      <a class="nav-item " href="rules.html"><span class="n">04</span>Rules</a>
+      <a class="nav-item " href="evaluation.html"><span class="n">05</span>CERT results</a>
+      <a class="nav-item " href="model.html"><span class="n">06</span>AI model</a>
+      <a class="nav-item " href="security.html"><span class="n">07</span>Security</a>
+      <a class="nav-item " href="engine.html"><span class="n">08</span>Engine &amp; API</a>
+    </nav>
+
+    <div class="tb-tools">
+      <form class="search" action="incidents.html" method="get" role="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+        <input class="search-input" type="search" name="q" placeholder="Search incident, user…" value="" aria-label="Search incidents">
+        <kbd>/</kbd>
+      </form>
+      <div class="clock" id="clock">--:--:--</div>
+      <div class="stamp">live</div>
+      <button class="nav-toggle" data-nav-toggle aria-label="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <section class="pagehead">
+    <div>
+      <div class="eyebrow">// entities</div>
+      <h1>User risk profiles</h1>
+      Every user with at least one incident, ranked by peak correlated risk, next to the anomaly model's percentile for the same account.
+    </div>
+    <div class="head-side">
+  <div class="head-stat"><div class="v">24</div><div class="k">flagged users</div></div>
+  <div class="head-stat"><div class="v">0</div><div class="k">confirmed</div></div>
+</div>
+  </section>
+
+  <main class="content">
+    
+<div class="kpi-grid" style="margin-top:0">
+  <div class="kpi" data-tilt style="--accent:#1b45e0">
+    <div class="k">Users flagged</div>
+    <div class="v" data-count="24">0</div>
+    <div class="sub">at least one incident</div>
+  </div>
+  <div class="kpi" data-tilt style="--accent:#c81e3c">
+    <div class="k">Critical risk users</div>
+    <div class="v" data-count="8">0</div>
+    <div class="sub">peak score ≥ 85</div>
+  </div>
+  <div class="kpi" data-tilt style="--accent:#e3a000">
+    <div class="k">Incidents per user</div>
+    <div class="v" data-count="2.2">0</div>
+    <div class="sub">average across flagged users</div>
+  </div>
+  <div class="kpi" data-tilt style="--accent:#0c8f7e">
+    <div class="k">Confirmed</div>
+    <div class="v" data-count="0">0</div>
+    <div class="sub">analyst-verified compromise</div>
+  </div>
+</div>
+
+<div class="table-wrap mt-3">
+  <table class="tbl">
+    <thead>
+      <tr><th>User</th><th>Peak risk</th><th>ML percentile</th><th>Incidents</th><th>Open</th><th>Threat mix</th><th>Devices</th><th>Last seen</th></tr>
+    </thead>
+    <tbody>
+      
+        <tr onclick="location.href='incidents.html?user=u01'" style="cursor:pointer">
+          <td>
+            <div class="who"><span class="avatar">01</span>
+              <span><div>u01</div><div class="dim mono" style="font-size:10px">Critical profile</div></span>
+            </div>
+          </td>
+          <td>
+            <div class="risk critical">
+              <span class="num">100</span>
+              <span class="bar"><i style="width:100.0%"></i></span>
+            </div>
+          </td>
+          <td>
+            
+              <div class="risk high">
+                <span class="num">92.5</span>
+                <span class="bar"><i style="width:92.5%"></i></span>
+              </div>
+            
+          </td>
+          <td class="mono">3</td>
+          <td><span class="pill info">3</span></td>
+          <td>
+            <div class="row" style="gap:5px">
+              
+                <span class="tag">Account Compromise 3</span>
+              
+                <span class="tag">Insider Threat 3</span>
+              
+                
+              
+                
+              
+            </div>
+          </td>
+          <td class="mono" style="font-size:11px;color:#6a6a61">PC-u01</td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">01 May 2010 · 03:04</td>
+        </tr>
+      
+        <tr onclick="location.href='incidents.html?user=u07'" style="cursor:pointer">
+          <td>
+            <div class="who"><span class="avatar">07</span>
+              <span><div>u07</div><div class="dim mono" style="font-size:10px">Critical profile</div></span>
+            </div>
+          </td>
+          <td>
+            <div class="risk critical">
+              <span class="num">100</span>
+              <span class="bar"><i style="width:100.0%"></i></span>
+            </div>
+          </td>
+          <td>
+            
+              <div class="risk medium">
+                <span class="num">75.0</span>
+                <span class="bar"><i style="width:75.0%"></i></span>
+              </div>
+            
+          </td>
+          <td class="mono">2</td>
+          <td><span class="pill info">2</span></td>
+          <td>
+            <div class="row" style="gap:5px">
+              
+                <span class="tag">Account Compromise 2</span>
+              
+                <span class="tag">Insider Threat 2</span>
+              
+                
+              
+                
+              
+            </div>
+          </td>
+          <td class="mono" style="font-size:11px;color:#6a6a61">PC-u07</td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">22 May 2010 · 03:04</td>
+        </tr>
+      
+        <tr onclick="location.href='incidents.html?user=u11'" style="cursor:pointer">
+          <td>
+            <div class="who"><span class="avatar">11</span>
+              <span><div>u11</div><div class="dim mono" style="font-size:10px">Critical profile</div></span>
+            </div>
+          </td>
+          <td>
+            <div class="risk critical">
+              <span class="num">100</span>
+              <span class="bar"><i style="width:100.0%"></i></span>
+            </div>
+          </td>
+          <td>
+            
+              <div class="risk medium">
+                <span class="num">65.0</span>
+                <span class="bar"><i style="width:65.0%"></i></span>
+              </div>
+            
+          </td>
+          <td class="mono">2</td>
+          <td><span class="pill info">2</span></td>
+          <td>
+            <div class="row" style="gap:5px">
+              
+                <span class="tag">Potential Data Exfiltration 2</span>
+              
+                <span class="tag">Account Compromise 2</span>
+              
+                
+              
+                
+              
+                
+              
+            </div>
+          </td>
+          <td class="mono" style="font-size:11px;color:#6a6a61">PC-u11</td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">26 May 2010 · 20:00</td>
+        </tr>
+      
+        <tr onclick="location.href='incidents.html?user=u13'" style="cursor:pointer">
+          <td>
+            <div class="who"><span class="avatar">13</span>
+              <span><div>u13</div><div class="dim mono" style="font-size:10px">Critical profile</div></span>
+            </div>
+          </td>
+          <td>
+            <div class="risk critical">
+              <span class="num">100</span>
+              <span class="bar"><i style="width:100.0%"></i></span>
+            </div>
+          </td>
+          <td>
+            
+              <div class="risk medium">
+                <span class="num">50.0</span>
+                <span class="bar"><i style="width:50.0%"></i></span>
+              </div>
+            
+          </td>
+          <td class="mono">2</td>
+          <td><span class="pill info">2</span></td>
+          <td>
+            <div class="row" style="gap:5px">
+              
+                <span class="tag">Account Compromise 2</span>
+              
+                <span class="tag">Insider Threat 2</span>
+              
+                
+              
+                
+              
+            </div>
+          </td>
+          <td class="mono" style="font-size:11px;color:#6a6a61">PC-u13</td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">12 Jun 2010 · 03:04</td>
+        </tr>
+      
+        <tr onclick="location.href='incidents.html?user=u19'" style="cursor:pointer">
+          <td>
+            <div class="who"><span class="avatar">19</span>
+              <span><div>u19</div><div class="dim mono" style="font-size:10px">Critical profile</div></span>
+            </div>
+          </td>
+          <td>
+            <div class="risk critical">
+              <span class="num">100</span>
+              <span class="bar"><i style="width:100.0%"></i></span>
+            </div>
+          </td>
+          <td>
+            
+              <div class="risk low">
+                <span class="num">42.5</span>
+                <span class="bar"><i style="width:42.5%"></i></span>
+              </div>
+            
+          </td>
+          <td class="mono">2</td>
+          <td><span class="pill info">2</span></td>
+          <td>
+            <div class="row" style="gap:5px">
+              
+                <span class="tag">Account Compromise 2</span>
+              
+                <span class="tag">Insider Threat 2</span>
+              
+                
+              
+                
+              
+            </div>
+          </td>
+          <td class="mono" style="font-size:11px;color:#6a6a61">PC-u19</td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">03 Jul 2010 · 03:04</td>
+        </tr>
+      
+        <tr onclick="location.href='incidents.html?user=u02'" style="cursor:pointer">
+          <td>
+            <div class="who"><span class="avatar">02</span>
+              <span><div>u02</div><div class="dim mono" style="font-size:10px">Critical profile</div></span>
+            </div>
+          </td>
+          <td>
+            <div class="risk critical">
+              <span class="num">100</span>
+              <span class="bar"><i style="width:100.0%"></i></span>
+            </div>
+          </td>
+          <td>
+            
+              <div class="risk critical">
+                <span class="num">100.0</span>
+                <span class="bar"><i style="width:100.0%"></i></span>
+              </div>
+            
+          </td>
+          <td class="mono">2</td>
+          <td><span class="pill info">2</span></td>
+          <td>
+            <div class="row" style="gap:5px">
+              
+                <span class="tag">Potential Data Exfiltration 2</span>
+              
+                <span class="tag">Account Compromise 2</span>
+              
+                
+              
+                
+              
+                
+              
+            </div>
+          </td>
+          <td class="mono" style="font-size:11px;color:#6a6a61">PC-u02</td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">03 May 2010 · 22:30</td>
+        </tr>
+      
+        <tr onclick="location.href='incidents.html?user=u08'" style="cursor:pointer">
+          <td>
+            <div class="who"><span class="avatar">08</span>
+              <span><div>u08</div><div class="dim mono" style="font-size:10px">Critical profile</div></span>
+            </div>
+          </td>
+          <td>
+            <div class="risk critical">
+              <span class="num">100</span>
+              <span class="bar"><i style="width:100.0%"></i></span>
+            </div>
+          </td>
+          <td>
+            
+              <div class="risk medium">
+                <span class="num">55.0</span>
+                <span class="bar"><i style="width:55.0%"></i></span>
+              </div>
+            
+          </td>
+          <td class="mono">2</td>
+          <td><span class="pill info">2</span></td>
+          <td>
+            <div class="row" style="gap:5px">
+              
+                <span class="tag">Potential Data Exfiltration 2</span>
+              
+                <span class="tag">Account Compromise 2</span>
+              
+                
+              
+                
+              
+                
+              
+            </div>
+          </td>
+          <td class="mono" style="font-size:11px;color:#6a6a61">PC-u08</td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">24 May 2010 · 22:30</td>
+        </tr>
+      
+        <tr onclick="location.href='incidents.html?user=u17'" style="cursor:pointer">
+          <td>
+            <div class="who"><span class="avatar">17</span>
+              <span><div>u17</div><div class="dim mono" style="font-size:10px">Critical profile</div></span>
+            </div>
+          </td>
+          <td>
+            <div class="risk critical">
+              <span class="num">100</span>
+              <span class="bar"><i style="width:100.0%"></i></span>
+            </div>
+          </td>
+          <td>
+            
+              <div class="risk low">
+                <span class="num">20.0</span>
+                <span class="bar"><i style="width:20.0%"></i></span>
+              </div>
+            
+          </td>
+          <td class="mono">2</td>
+          <td><span class="pill info">2</span></td>
+          <td>
+            <div class="row" style="gap:5px">
+              
+                <span class="tag">Potential Data Exfiltration 2</span>
+              
+                <span class="tag">Account Compromise 2</span>
+              
+                
+              
+                
+              
+                
+              
+            </div>
+          </td>
+          <td class="mono" style="font-size:11px;color:#6a6a61">PC-u17</td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">16 Jun 2010 · 20:00</td>
+        </tr>
+      
+        <tr onclick="location.href='incidents.html?user=u05'" style="cursor:pointer">
+          <td>
+            <div class="who"><span class="avatar">05</span>
+              <span><div>u05</div><div class="dim mono" style="font-size:10px">High profile</div></span>
+            </div>
+          </td>
+          <td>
+            <div class="risk high">
+              <span class="num">82</span>
+              <span class="bar"><i style="width:82.0%"></i></span>
+            </div>
+          </td>
+          <td>
+            
+              <div class="risk critical">
+                <span class="num">97.5</span>
+                <span class="bar"><i style="width:97.5%"></i></span>
+              </div>
+            
+          </td>
+          <td class="mono">3</td>
+          <td><span class="pill info">3</span></td>
+          <td>
+            <div class="row" style="gap:5px">
+              
+                <span class="tag">Potential Data Exfiltration 3</span>
+              
+                <span class="tag">Account Compromise 3</span>
+              
+                
+              
+                
+              
+            </div>
+          </td>
+          <td class="mono" style="font-size:11px;color:#6a6a61">PC-u05</td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">05 May 2010 · 20:00</td>
+        </tr>
+      
+        <tr onclick="location.href='incidents.html?user=u14'" style="cursor:pointer">
+          <td>
+            <div class="who"><span class="avatar">14</span>
+              <span><div>u14</div><div class="dim mono" style="font-size:10px">High profile</div></span>
+            </div>
+          </td>
+          <td>
+            <div class="risk high">
+              <span class="num">67</span>
+              <span class="bar"><i style="width:67.0%"></i></span>
+            </div>
+          </td>
+          <td>
+            
+              <div class="risk medium">
+                <span class="num">57.5</span>
+                <span class="bar"><i style="width:57.5%"></i></span>
+              </div>
+            
+          </td>
+          <td class="mono">2</td>
+          <td><span class="pill info">2</span></td>
+          <td>
+            <div class="row" style="gap:5px">
+              
+                <span class="tag">Potential Data Exfiltration 2</span>
+              
+                <span class="tag">Account Compromise 2</span>
+              
+                
+              
+                
+              
+            </div>
+          </td>
+          <td class="mono" style="font-size:11px;color:#6a6a61">PC-u14</td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">14 Jun 2010 · 22:30</td>
+        </tr>
+      
+        <tr onclick="location.href='incidents.html?user=u20'" style="cursor:pointer">
+          <td>
+            <div class="who"><span class="avatar">20</span>
+              <span><div>u20</div><div class="dim mono" style="font-size:10px">High profile</div></span>
+            </div>
+          </td>
+          <td>
+            <div class="risk high">
+              <span class="num">67</span>
+              <span class="bar"><i style="width:67.0%"></i></span>
+            </div>
+          </td>
+          <td>
+            
+              <div class="risk medium">
+                <span class="num">72.5</span>
+                <span class="bar"><i style="width:72.5%"></i></span>
+              </div>
+            
+          </td>
+          <td class="mono">2</td>
+          <td><span class="pill info">2</span></td>
+          <td>
+            <div class="row" style="gap:5px">
+              
+                <span class="tag">Potential Data Exfiltration 2</span>
+              
+                <span class="tag">Account Compromise 2</span>
+              
+                
+              
+                
+              
+            </div>
+          </td>
+          <td class="mono" style="font-size:11px;color:#6a6a61">PC-u20</td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">05 Jul 2010 · 22:30</td>
+        </tr>
+      
+        <tr onclick="location.href='incidents.html?user=u23'" style="cursor:pointer">
+          <td>
+            <div class="who"><span class="avatar">23</span>
+              <span><div>u23</div><div class="dim mono" style="font-size:10px">High profile</div></span>
+            </div>
+          </td>
+          <td>
+            <div class="risk high">
+              <span class="num">67</span>
+              <span class="bar"><i style="width:67.0%"></i></span>
+            </div>
+          </td>
+          <td>
+            
+              <div class="risk medium">
+                <span class="num">77.5</span>
+                <span class="bar"><i style="width:77.5%"></i></span>
+              </div>
+            
+          </td>
+          <td class="mono">2</td>
+          <td><span class="pill info">2</span></td>
+          <td>
+            <div class="row" style="gap:5px">
+              
+                <span class="tag">Potential Data Exfiltration 2</span>
+              
+                <span class="tag">Account Compromise 2</span>
+              
+                
+              
+                
+              
+            </div>
+          </td>
+          <td class="mono" style="font-size:11px;color:#6a6a61">PC-u23</td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">07 Jul 2010 · 20:00</td>
+        </tr>
+      
+        <tr onclick="location.href='incidents.html?user=u04'" style="cursor:pointer">
+          <td>
+            <div class="who"><span class="avatar">04</span>
+              <span><div>u04</div><div class="dim mono" style="font-size:10px">Medium profile</div></span>
+            </div>
+          </td>
+          <td>
+            <div class="risk medium">
+              <span class="num">54</span>
+              <span class="bar"><i style="width:54.0%"></i></span>
+            </div>
+          </td>
+          <td>
+            
+              <div class="risk medium">
+                <span class="num">52.5</span>
+                <span class="bar"><i style="width:52.5%"></i></span>
+              </div>
+            
+          </td>
+          <td class="mono">3</td>
+          <td><span class="pill info">3</span></td>
+          <td>
+            <div class="row" style="gap:5px">
+              
+                <span class="tag">Unusual USB Activity 2</span>
+              
+                <span class="tag">Account Compromise 1</span>
+              
+                
+              
+                
+              
+                
+              
+            </div>
+          </td>
+          <td class="mono" style="font-size:11px;color:#6a6a61">PC-u04</td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">21 May 2010 · 07:26</td>
+        </tr>
+      
+        <tr onclick="location.href='incidents.html?user=u22'" style="cursor:pointer">
+          <td>
+            <div class="who"><span class="avatar">22</span>
+              <span><div>u22</div><div class="dim mono" style="font-size:10px">Medium profile</div></span>
+            </div>
+          </td>
+          <td>
+            <div class="risk medium">
+              <span class="num">47</span>
+              <span class="bar"><i style="width:47.0%"></i></span>
+            </div>
+          </td>
+          <td>
+            
+              <div class="risk low">
+                <span class="num">30.0</span>
+                <span class="bar"><i style="width:30.0%"></i></span>
+              </div>
+            
+          </td>
+          <td class="mono">2</td>
+          <td><span class="pill info">2</span></td>
+          <td>
+            <div class="row" style="gap:5px">
+              
+                <span class="tag">Unusual USB Activity 2</span>
+              
+            </div>
+          </td>
+          <td class="mono" style="font-size:11px;color:#6a6a61">PC-u22</td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">06 Jul 2010 · 11:28</td>
+        </tr>
+      
+        <tr onclick="location.href='incidents.html?user=u15'" style="cursor:pointer">
+          <td>
+            <div class="who"><span class="avatar">15</span>
+              <span><div>u15</div><div class="dim mono" style="font-size:10px">Medium profile</div></span>
+            </div>
+          </td>
+          <td>
+            <div class="risk medium">
+              <span class="num">43</span>
+              <span class="bar"><i style="width:43.0%"></i></span>
+            </div>
+          </td>
+          <td>
+            
+              <div class="risk low">
+                <span class="num">40.0</span>
+                <span class="bar"><i style="width:40.0%"></i></span>
+              </div>
+            
+          </td>
+          <td class="mono">2</td>
+          <td><span class="pill info">2</span></td>
+          <td>
+            <div class="row" style="gap:5px">
+              
+                <span class="tag">Account Compromise 2</span>
+              
+                <span class="tag">Suspicious Login 2</span>
+              
+            </div>
+          </td>
+          <td class="mono" style="font-size:11px;color:#6a6a61">PC-u15</td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">15 Jun 2010 · 02:00</td>
+        </tr>
+      
+        <tr onclick="location.href='incidents.html?user=u21'" style="cursor:pointer">
+          <td>
+            <div class="who"><span class="avatar">21</span>
+              <span><div>u21</div><div class="dim mono" style="font-size:10px">Low profile</div></span>
+            </div>
+          </td>
+          <td>
+            <div class="risk low">
+              <span class="num">35</span>
+              <span class="bar"><i style="width:35.0%"></i></span>
+            </div>
+          </td>
+          <td>
+            
+              <div class="risk critical">
+                <span class="num">95.0</span>
+                <span class="bar"><i style="width:95.0%"></i></span>
+              </div>
+            
+          </td>
+          <td class="mono">3</td>
+          <td><span class="pill info">3</span></td>
+          <td>
+            <div class="row" style="gap:5px">
+              
+                <span class="tag">Suspicious Login 3</span>
+              
+                <span class="tag">Account Compromise 2</span>
+              
+            </div>
+          </td>
+          <td class="mono" style="font-size:11px;color:#6a6a61">PC-u21</td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">06 Jul 2010 · 02:00</td>
+        </tr>
+      
+        <tr onclick="location.href='incidents.html?user=u03'" style="cursor:pointer">
+          <td>
+            <div class="who"><span class="avatar">03</span>
+              <span><div>u03</div><div class="dim mono" style="font-size:10px">Low profile</div></span>
+            </div>
+          </td>
+          <td>
+            <div class="risk low">
+              <span class="num">35</span>
+              <span class="bar"><i style="width:35.0%"></i></span>
+            </div>
+          </td>
+          <td>
+            
+              <div class="risk high">
+                <span class="num">90.0</span>
+                <span class="bar"><i style="width:90.0%"></i></span>
+              </div>
+            
+          </td>
+          <td class="mono">2</td>
+          <td><span class="pill info">2</span></td>
+          <td>
+            <div class="row" style="gap:5px">
+              
+                <span class="tag">Account Compromise 2</span>
+              
+                <span class="tag">Suspicious Login 2</span>
+              
+            </div>
+          </td>
+          <td class="mono" style="font-size:11px;color:#6a6a61">PC-u03</td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">04 May 2010 · 02:00</td>
+        </tr>
+      
+        <tr onclick="location.href='incidents.html?user=u09'" style="cursor:pointer">
+          <td>
+            <div class="who"><span class="avatar">09</span>
+              <span><div>u09</div><div class="dim mono" style="font-size:10px">Low profile</div></span>
+            </div>
+          </td>
+          <td>
+            <div class="risk low">
+              <span class="num">35</span>
+              <span class="bar"><i style="width:35.0%"></i></span>
+            </div>
+          </td>
+          <td>
+            
+              <div class="risk high">
+                <span class="num">82.5</span>
+                <span class="bar"><i style="width:82.5%"></i></span>
+              </div>
+            
+          </td>
+          <td class="mono">2</td>
+          <td><span class="pill info">2</span></td>
+          <td>
+            <div class="row" style="gap:5px">
+              
+                <span class="tag">Account Compromise 2</span>
+              
+                <span class="tag">Suspicious Login 2</span>
+              
+            </div>
+          </td>
+          <td class="mono" style="font-size:11px;color:#6a6a61">PC-u09</td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">25 May 2010 · 02:00</td>
+        </tr>
+      
+        <tr onclick="location.href='incidents.html?user=u06'" style="cursor:pointer">
+          <td>
+            <div class="who"><span class="avatar">06</span>
+              <span><div>u06</div><div class="dim mono" style="font-size:10px">Low profile</div></span>
+            </div>
+          </td>
+          <td>
+            <div class="risk low">
+              <span class="num">32</span>
+              <span class="bar"><i style="width:32.0%"></i></span>
+            </div>
+          </td>
+          <td>
+            
+              <div class="risk high">
+                <span class="num">87.5</span>
+                <span class="bar"><i style="width:87.5%"></i></span>
+              </div>
+            
+          </td>
+          <td class="mono">3</td>
+          <td><span class="pill info">3</span></td>
+          <td>
+            <div class="row" style="gap:5px">
+              
+                <span class="tag">Suspicious Web Activity 3</span>
+              
+            </div>
+          </td>
+          <td class="mono" style="font-size:11px;color:#6a6a61">PC-u06</td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">05 May 2010 · 13:00</td>
+        </tr>
+      
+        <tr onclick="location.href='incidents.html?user=u12'" style="cursor:pointer">
+          <td>
+            <div class="who"><span class="avatar">12</span>
+              <span><div>u12</div><div class="dim mono" style="font-size:10px">Low profile</div></span>
+            </div>
+          </td>
+          <td>
+            <div class="risk low">
+              <span class="num">32</span>
+              <span class="bar"><i style="width:32.0%"></i></span>
+            </div>
+          </td>
+          <td>
+            
+              <div class="risk low">
+                <span class="num">32.5</span>
+                <span class="bar"><i style="width:32.5%"></i></span>
+              </div>
+            
+          </td>
+          <td class="mono">2</td>
+          <td><span class="pill info">2</span></td>
+          <td>
+            <div class="row" style="gap:5px">
+              
+                <span class="tag">Suspicious Web Activity 2</span>
+              
+            </div>
+          </td>
+          <td class="mono" style="font-size:11px;color:#6a6a61">PC-u12</td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">26 May 2010 · 13:00</td>
+        </tr>
+      
+        <tr onclick="location.href='incidents.html?user=u18'" style="cursor:pointer">
+          <td>
+            <div class="who"><span class="avatar">18</span>
+              <span><div>u18</div><div class="dim mono" style="font-size:10px">Low profile</div></span>
+            </div>
+          </td>
+          <td>
+            <div class="risk low">
+              <span class="num">32</span>
+              <span class="bar"><i style="width:32.0%"></i></span>
+            </div>
+          </td>
+          <td>
+            
+              <div class="risk medium">
+                <span class="num">60.0</span>
+                <span class="bar"><i style="width:60.0%"></i></span>
+              </div>
+            
+          </td>
+          <td class="mono">2</td>
+          <td><span class="pill info">2</span></td>
+          <td>
+            <div class="row" style="gap:5px">
+              
+                <span class="tag">Suspicious Web Activity 2</span>
+              
+            </div>
+          </td>
+          <td class="mono" style="font-size:11px;color:#6a6a61">PC-u18</td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">16 Jun 2010 · 13:00</td>
+        </tr>
+      
+        <tr onclick="location.href='incidents.html?user=u24'" style="cursor:pointer">
+          <td>
+            <div class="who"><span class="avatar">24</span>
+              <span><div>u24</div><div class="dim mono" style="font-size:10px">Low profile</div></span>
+            </div>
+          </td>
+          <td>
+            <div class="risk low">
+              <span class="num">32</span>
+              <span class="bar"><i style="width:32.0%"></i></span>
+            </div>
+          </td>
+          <td>
+            
+              <div class="risk low">
+                <span class="num">47.5</span>
+                <span class="bar"><i style="width:47.5%"></i></span>
+              </div>
+            
+          </td>
+          <td class="mono">2</td>
+          <td><span class="pill info">2</span></td>
+          <td>
+            <div class="row" style="gap:5px">
+              
+                <span class="tag">Suspicious Web Activity 2</span>
+              
+            </div>
+          </td>
+          <td class="mono" style="font-size:11px;color:#6a6a61">PC-u24</td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">07 Jul 2010 · 13:00</td>
+        </tr>
+      
+        <tr onclick="location.href='incidents.html?user=u10'" style="cursor:pointer">
+          <td>
+            <div class="who"><span class="avatar">10</span>
+              <span><div>u10</div><div class="dim mono" style="font-size:10px">Low profile</div></span>
+            </div>
+          </td>
+          <td>
+            <div class="risk low">
+              <span class="num">25</span>
+              <span class="bar"><i style="width:25.0%"></i></span>
+            </div>
+          </td>
+          <td>
+            
+              <div class="risk low">
+                <span class="num">37.5</span>
+                <span class="bar"><i style="width:37.5%"></i></span>
+              </div>
+            
+          </td>
+          <td class="mono">2</td>
+          <td><span class="pill info">2</span></td>
+          <td>
+            <div class="row" style="gap:5px">
+              
+                <span class="tag">Unusual USB Activity 2</span>
+              
+            </div>
+          </td>
+          <td class="mono" style="font-size:11px;color:#6a6a61">PC-u10</td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">25 May 2010 · 11:28</td>
+        </tr>
+      
+        <tr onclick="location.href='incidents.html?user=u16'" style="cursor:pointer">
+          <td>
+            <div class="who"><span class="avatar">16</span>
+              <span><div>u16</div><div class="dim mono" style="font-size:10px">Low profile</div></span>
+            </div>
+          </td>
+          <td>
+            <div class="risk low">
+              <span class="num">25</span>
+              <span class="bar"><i style="width:25.0%"></i></span>
+            </div>
+          </td>
+          <td>
+            
+              <div class="risk low">
+                <span class="num">7.5</span>
+                <span class="bar"><i style="width:7.5%"></i></span>
+              </div>
+            
+          </td>
+          <td class="mono">2</td>
+          <td><span class="pill info">2</span></td>
+          <td>
+            <div class="row" style="gap:5px">
+              
+                <span class="tag">Unusual USB Activity 2</span>
+              
+            </div>
+          </td>
+          <td class="mono" style="font-size:11px;color:#6a6a61">PC-u16</td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">15 Jun 2010 · 11:28</td>
+        </tr>
+      
+      
+    </tbody>
+  </table>
+</div>
+
+  </main>
+</div>
+
+<footer class="foot">
+  <span>UEBA-SIEM · analyst console · Flask · SQLite · Isolation Forest</span>
+  <span>generated by security.pipeline on security.simulation output (synthetic)</span>
+</footer>
+
+
+  
+
+
+<script src="assets/js/charts.js"></script>
+<script src="assets/js/ui.js"></script>
+
+
+<div style="position:fixed;left:0;right:0;bottom:0;z-index:80;background:#0e1116;color:#f2efe6;
+            font:600 11px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:uppercase;
+            padding:9px 16px;display:flex;justify-content:space-between;gap:12px">
+  <span>design demo · no backend, no database, no engine code</span>
+  <span>python · flask · sqlite · isolation forest</span>
+</div>
+<style>body{padding-bottom:38px}</style>
+</body>
+</html>

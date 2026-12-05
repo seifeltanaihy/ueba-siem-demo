@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Detection rules · UEBA-SIEM</title>
+  <meta name="description" content="UEBA-SIEM detection console: behavioural baselines, weighted rules, correlated incidents.">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230e1116'/%3E%3Cpath d='M7 9h18M7 16h18M7 23h11' stroke='%23f2efe6' stroke-width='3'/%3E%3Cpath d='M24 21l3 3-3 3' stroke='%23ff4b26' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+</head>
+<body class="page-rules">
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-text"><strong>UEBA·SIEM</strong><span>detection console</span></span>
+    </a>
+
+    <nav class="nav">
+      <a class="nav-item " href="index.html"><span class="n">01</span>Overview</a>
+      <a class="nav-item " href="incidents.html"><span class="n">02</span>Incidents<span class="nav-count">53</span></a>
+      <a class="nav-item " href="users.html"><span class="n">03</span>Users</a>
+      <a class="nav-item is-active" href="rules.html"><span class="n">04</span>Rules</a>
+      <a class="nav-item " href="evaluation.html"><span class="n">05</span>CERT results</a>
+      <a class="nav-item " href="model.html"><span class="n">06</span>AI model</a>
+      <a class="nav-item " href="security.html"><span class="n">07</span>Security</a>
+      <a class="nav-item " href="engine.html"><span class="n">08</span>Engine &amp; API</a>
+    </nav>
+
+    <div class="tb-tools">
+      <form class="search" action="incidents.html" method="get" role="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+        <input class="search-input" type="search" name="q" placeholder="Search incident, user…" value="" aria-label="Search incidents">
+        <kbd>/</kbd>
+      </form>
+      <div class="clock" id="clock">--:--:--</div>
+      <div class="stamp">live</div>
+      <button class="nav-toggle" data-nav-toggle aria-label="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <section class="pagehead">
+    <div>
+      <div class="eyebrow">// engine · rules</div>
+      <h1>Detection rules</h1>
+      Fourteen weighted rules across login, USB, web and correlation. Weights are configuration, not law.
+    </div>
+    <div class="head-side">
+  <div class="head-stat"><div class="v">14</div><div class="k">rules</div></div>
+  <div class="head-stat"><div class="v">263</div><div class="k">total weight</div></div>
+</div>
+  </section>
+
+  <main class="content">
+    
+<div class="grid grid-main">
+  <div class="panel reveal">
+    <div class="panel-head">
+      <div><div class="label">Scoring model</div><h3>How a score is built</h3></div>
+      <span class="panel-note">14 rules · 263 weight points</span>
+    </div>
+    <p class="muted" style="font-size:13.5px;max-width:70ch">
+      Each finding adds its rule weight. Findings for one user inside a 240-minute window are chained,
+      chain rules add their own points, and the total is capped at 100. Levels:
+      <span class="pill low">Low</span> under 25,
+      <span class="pill med">Medium</span> 25–49,
+      <span class="pill high">High</span> 50–74,
+      <span class="pill crit">Critical</span> 75+.
+      An incident is raised at 25 by default, and only when the chain is severe, spans two signal
+      families, or contains a blocklist hit.
+    </p>
+    <hr class="sep">
+    <div class="label" style="margin-bottom:10px">Weight per rule</div>
+    
+    
+    
+      <div class="bar-row" style="grid-template-columns:230px minmax(0,1fr) 60px">
+        <div class="t mono" style="font-size:11.5px">LOGIN_BRUTE_FORCE</div>
+        <div class="track"><i style="width:100.0%;background:#1b45e0"></i></div>
+        <div class="n">35</div>
+      </div>
+    
+      <div class="bar-row" style="grid-template-columns:230px minmax(0,1fr) 60px">
+        <div class="t mono" style="font-size:11.5px">HTTP_BLOCKLISTED</div>
+        <div class="track"><i style="width:85.7%;background:#ff4b26"></i></div>
+        <div class="n">30</div>
+      </div>
+    
+      <div class="bar-row" style="grid-template-columns:230px minmax(0,1fr) 60px">
+        <div class="t mono" style="font-size:11.5px">USB_BURST</div>
+        <div class="track"><i style="width:71.4%;background:#e3a000"></i></div>
+        <div class="n">25</div>
+      </div>
+    
+      <div class="bar-row" style="grid-template-columns:230px minmax(0,1fr) 60px">
+        <div class="t mono" style="font-size:11.5px">CHAIN_LOGIN_USB</div>
+        <div class="track"><i style="width:71.4%;background:#0c8f7e"></i></div>
+        <div class="n">25</div>
+      </div>
+    
+      <div class="bar-row" style="grid-template-columns:230px minmax(0,1fr) 60px">
+        <div class="t mono" style="font-size:11.5px">LOGIN_NEW_DEVICE</div>
+        <div class="track"><i style="width:57.1%;background:#1b45e0"></i></div>
+        <div class="n">20</div>
+      </div>
+    
+      <div class="bar-row" style="grid-template-columns:230px minmax(0,1fr) 60px">
+        <div class="t mono" style="font-size:11.5px">INSIDER_MULTI_SIGNAL</div>
+        <div class="track"><i style="width:57.1%;background:#6a3fa0"></i></div>
+        <div class="n">20</div>
+      </div>
+    
+      <div class="bar-row" style="grid-template-columns:230px minmax(0,1fr) 60px">
+        <div class="t mono" style="font-size:11.5px">CHAIN_LOGIN_HTTP</div>
+        <div class="track"><i style="width:57.1%;background:#0c8f7e"></i></div>
+        <div class="n">20</div>
+      </div>
+    
+      <div class="bar-row" style="grid-template-columns:230px minmax(0,1fr) 60px">
+        <div class="t mono" style="font-size:11.5px">CHAIN_USB_HTTP</div>
+        <div class="track"><i style="width:57.1%;background:#0c8f7e"></i></div>
+        <div class="n">20</div>
+      </div>
+    
+      <div class="bar-row" style="grid-template-columns:230px minmax(0,1fr) 60px">
+        <div class="t mono" style="font-size:11.5px">LOGIN_UNUSUAL_TIME</div>
+        <div class="track"><i style="width:42.9%;background:#1b45e0"></i></div>
+        <div class="n">15</div>
+      </div>
+    
+      <div class="bar-row" style="grid-template-columns:230px minmax(0,1fr) 60px">
+        <div class="t mono" style="font-size:11.5px">USB_OFF_HOURS</div>
+        <div class="track"><i style="width:42.9%;background:#e3a000"></i></div>
+        <div class="n">15</div>
+      </div>
+    
+      <div class="bar-row" style="grid-template-columns:230px minmax(0,1fr) 60px">
+        <div class="t mono" style="font-size:11.5px">USB_NEW_DEVICE</div>
+        <div class="track"><i style="width:34.3%;background:#e3a000"></i></div>
+        <div class="n">12</div>
+      </div>
+    
+      <div class="bar-row" style="grid-template-columns:230px minmax(0,1fr) 60px">
+        <div class="t mono" style="font-size:11.5px">HTTP_EXFIL_SERVICE</div>
+        <div class="track"><i style="width:34.3%;background:#ff4b26"></i></div>
+        <div class="n">12</div>
+      </div>
+    
+      <div class="bar-row" style="grid-template-columns:230px minmax(0,1fr) 60px">
+        <div class="t mono" style="font-size:11.5px">LOGIN_OFF_HOURS</div>
+        <div class="track"><i style="width:22.9%;background:#1b45e0"></i></div>
+        <div class="n">8</div>
+      </div>
+    
+      <div class="bar-row" style="grid-template-columns:230px minmax(0,1fr) 60px">
+        <div class="t mono" style="font-size:11.5px">HTTP_RARE_DOMAIN</div>
+        <div class="track"><i style="width:17.1%;background:#ff4b26"></i></div>
+        <div class="n">6</div>
+      </div>
+    
+  </div>
+
+  <div class="stack">
+    <div class="panel reveal">
+      <div class="panel-head"><div><div class="label">Feed</div><h3>Blocklist &amp; watch lists</h3></div></div>
+      <div class="label" style="margin-bottom:8px">File-sharing / upload services</div>
+      <div class="row" style="gap:6px">
+        <span class="tag mono">dropbox.com</span><span class="tag mono">file.io</span><span class="tag mono">mediafire.com</span><span class="tag mono">mega.nz</span><span class="tag mono">pastebin.com</span><span class="tag mono">wetransfer.com</span>
+      </div>
+      <div class="hint mt-2">Example lists. The engine treats them as configuration: replace with a trusted category feed before deployment.</div>
+    </div>
+
+    <div class="panel reveal">
+      <div class="panel-head"><div><div class="label">Observed</div><h3>Rules that fired</h3></div></div>
+      <div class="stack">
+        
+          <div class="between">
+            <span class="mono" style="font-size:11.5px;color:#6a6a61">LOGIN_UNUSUAL_TIME</span>
+            <span class="row" style="gap:8px">
+              <span class="tag">35×</span>
+              <span class="mono" style="font-size:11.5px;color:#e3a000">+525 pts</span>
+            </span>
+          </div>
+        
+          <div class="between">
+            <span class="mono" style="font-size:11.5px;color:#6a6a61">CHAIN_LOGIN_HTTP</span>
+            <span class="row" style="gap:8px">
+              <span class="tag">27×</span>
+              <span class="mono" style="font-size:11.5px;color:#e3a000">+540 pts</span>
+            </span>
+          </div>
+        
+          <div class="between">
+            <span class="mono" style="font-size:11.5px;color:#6a6a61">INSIDER_MULTI_SIGNAL</span>
+            <span class="row" style="gap:8px">
+              <span class="tag">27×</span>
+              <span class="mono" style="font-size:11.5px;color:#e3a000">+540 pts</span>
+            </span>
+          </div>
+        
+          <div class="between">
+            <span class="mono" style="font-size:11.5px;color:#6a6a61">HTTP_BLOCKLISTED</span>
+            <span class="row" style="gap:8px">
+              <span class="tag">18×</span>
+              <span class="mono" style="font-size:11.5px;color:#e3a000">+558 pts</span>
+            </span>
+          </div>
+        
+          <div class="between">
+            <span class="mono" style="font-size:11.5px;color:#6a6a61">LOGIN_NEW_DEVICE</span>
+            <span class="row" style="gap:8px">
+              <span class="tag">17×</span>
+              <span class="mono" style="font-size:11.5px;color:#e3a000">+340 pts</span>
+            </span>
+          </div>
+        
+          <div class="between">
+            <span class="mono" style="font-size:11.5px;color:#6a6a61">HTTP_EXFIL_SERVICE</span>
+            <span class="row" style="gap:8px">
+              <span class="tag">17×</span>
+              <span class="mono" style="font-size:11.5px;color:#e3a000">+204 pts</span>
+            </span>
+          </div>
+        
+          <div class="between">
+            <span class="mono" style="font-size:11.5px;color:#6a6a61">LOGIN_OFF_HOURS</span>
+            <span class="row" style="gap:8px">
+              <span class="tag">10×</span>
+              <span class="mono" style="font-size:11.5px;color:#e3a000">+80 pts</span>
+            </span>
+          </div>
+        
+          <div class="between">
+            <span class="mono" style="font-size:11.5px;color:#6a6a61">LOGIN_BRUTE_FORCE</span>
+            <span class="row" style="gap:8px">
+              <span class="tag">9×</span>
+              <span class="mono" style="font-size:11.5px;color:#e3a000">+315 pts</span>
+            </span>
+          </div>
+        
+          <div class="between">
+            <span class="mono" style="font-size:11.5px;color:#6a6a61">USB_BURST</span>
+            <span class="row" style="gap:8px">
+              <span class="tag">8×</span>
+              <span class="mono" style="font-size:11.5px;color:#e3a000">+200 pts</span>
+            </span>
+          </div>
+        
+          <div class="between">
+            <span class="mono" style="font-size:11.5px;color:#6a6a61">CHAIN_LOGIN_USB</span>
+            <span class="row" style="gap:8px">
+              <span class="tag">4×</span>
+              <span class="mono" style="font-size:11.5px;color:#e3a000">+100 pts</span>
+            </span>
+          </div>
+        
+          <div class="between">
+            <span class="mono" style="font-size:11.5px;color:#6a6a61">CHAIN_USB_HTTP</span>
+            <span class="row" style="gap:8px">
+              <span class="tag">4×</span>
+              <span class="mono" style="font-size:11.5px;color:#e3a000">+80 pts</span>
+            </span>
+          </div>
+        
+          <div class="between">
+            <span class="mono" style="font-size:11.5px;color:#6a6a61">USB_OFF_HOURS</span>
+            <span class="row" style="gap:8px">
+              <span class="tag">4×</span>
+              <span class="mono" style="font-size:11.5px;color:#e3a000">+60 pts</span>
+            </span>
+          </div>
+        
+          <div class="between">
+            <span class="mono" style="font-size:11.5px;color:#6a6a61">AI_MODEL</span>
+            <span class="row" style="gap:8px">
+              <span class="tag">2×</span>
+              <span class="mono" style="font-size:11.5px;color:#e3a000">+25 pts</span>
+            </span>
+          </div>
+        
+          <div class="between">
+            <span class="mono" style="font-size:11.5px;color:#6a6a61">HTTP_RARE_DOMAIN</span>
+            <span class="row" style="gap:8px">
+              <span class="tag">1×</span>
+              <span class="mono" style="font-size:11.5px;color:#e3a000">+6 pts</span>
+            </span>
+          </div>
+        
+          <div class="between">
+            <span class="mono" style="font-size:11.5px;color:#6a6a61">USB_NEW_DEVICE</span>
+            <span class="row" style="gap:8px">
+              <span class="tag">1×</span>
+              <span class="mono" style="font-size:11.5px;color:#e3a000">+22 pts</span>
+            </span>
+          </div>
+        
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+
+  <div class="section-head">
+    <div>
+      <div class="label">LOGIN</div>
+      <h2>Login signals</h2>
+    </div>
+    <span class="panel-note">4 rules</span>
+  </div>
+  <div class="grid grid-3">
+    
+      <div class="rule-card reveal">
+        <div class="between">
+          <span class="rule-id">LOGIN_OFF_HOURS</span>
+          <span class="rule-weight"><b>8</b> pts</span>
+        </div>
+        <div class="rule-name">Login outside working hours</div>
+        <div class="rule-cond">Logon on weekend or outside 08:00-18:00 (configurable).</div>
+        <div class="rule-foot">
+          <span class="pill neutral">Suspicious Login</span>
+          <span class="tag">10× fired</span>
+        </div>
+      </div>
+    
+      <div class="rule-card reveal">
+        <div class="between">
+          <span class="rule-id">LOGIN_UNUSUAL_TIME</span>
+          <span class="rule-weight"><b>15</b> pts</span>
+        </div>
+        <div class="rule-name">Login at unusual hour for this user</div>
+        <div class="rule-cond">Hour (+-1h) not seen twice in the user&#39;s history; user has &gt;= min_history logons.</div>
+        <div class="rule-foot">
+          <span class="pill neutral">Suspicious Login</span>
+          <span class="tag">35× fired</span>
+        </div>
+      </div>
+    
+      <div class="rule-card reveal">
+        <div class="between">
+          <span class="rule-id">LOGIN_NEW_DEVICE</span>
+          <span class="rule-weight"><b>20</b> pts</span>
+        </div>
+        <div class="rule-name">Login from device never used before</div>
+        <div class="rule-cond">PC absent from user&#39;s history; user has &gt;= min_history logons.</div>
+        <div class="rule-foot">
+          <span class="pill neutral">Account Compromise</span>
+          <span class="tag">17× fired</span>
+        </div>
+      </div>
+    
+      <div class="rule-card reveal">
+        <div class="between">
+          <span class="rule-id">LOGIN_BRUTE_FORCE</span>
+          <span class="rule-weight"><b>35</b> pts</span>
+        </div>
+        <div class="rule-name">Repeated failed logons</div>
+        <div class="rule-cond">&gt;= N failed logons within a window (needs a log source with failures).</div>
+        <div class="rule-foot">
+          <span class="pill neutral">Account Compromise</span>
+          <span class="tag">9× fired</span>
+        </div>
+      </div>
+    
+  </div>
+
+  <div class="section-head">
+    <div>
+      <div class="label">USB</div>
+      <h2>USB / removable media</h2>
+    </div>
+    <span class="panel-note">3 rules</span>
+  </div>
+  <div class="grid grid-3">
+    
+      <div class="rule-card reveal">
+        <div class="between">
+          <span class="rule-id">USB_OFF_HOURS</span>
+          <span class="rule-weight"><b>15</b> pts</span>
+        </div>
+        <div class="rule-name">USB connected outside working hours</div>
+        <div class="rule-cond">USB connect outside working hours.</div>
+        <div class="rule-foot">
+          <span class="pill neutral">Unusual USB Activity</span>
+          <span class="tag">4× fired</span>
+        </div>
+      </div>
+    
+      <div class="rule-card reveal">
+        <div class="between">
+          <span class="rule-id">USB_NEW_DEVICE</span>
+          <span class="rule-weight"><b>12</b> pts</span>
+        </div>
+        <div class="rule-name">USB on a PC the user never used USB on</div>
+        <div class="rule-cond">USB connect on a PC with no USB history for the user (history must exist).</div>
+        <div class="rule-foot">
+          <span class="pill neutral">Unusual USB Activity</span>
+          <span class="tag">1× fired</span>
+        </div>
+      </div>
+    
+      <div class="rule-card reveal">
+        <div class="between">
+          <span class="rule-id">USB_BURST</span>
+          <span class="rule-weight"><b>25</b> pts</span>
+        </div>
+        <div class="rule-name">Abnormal USB repetition</div>
+        <div class="rule-cond">&gt;= N USB connects by one user in one day.</div>
+        <div class="rule-foot">
+          <span class="pill neutral">Unusual USB Activity</span>
+          <span class="tag">8× fired</span>
+        </div>
+      </div>
+    
+  </div>
+
+  <div class="section-head">
+    <div>
+      <div class="label">HTTP</div>
+      <h2>Web signals</h2>
+    </div>
+    <span class="panel-note">3 rules</span>
+  </div>
+  <div class="grid grid-3">
+    
+      <div class="rule-card reveal">
+        <div class="between">
+          <span class="rule-id">HTTP_BLOCKLISTED</span>
+          <span class="rule-weight"><b>30</b> pts</span>
+        </div>
+        <div class="rule-name">Domain on trusted blocklist</div>
+        <div class="rule-cond">Domain matches the supplied blocklist.</div>
+        <div class="rule-foot">
+          <span class="pill neutral">Suspicious Web Activity</span>
+          <span class="tag">18× fired</span>
+        </div>
+      </div>
+    
+      <div class="rule-card reveal">
+        <div class="between">
+          <span class="rule-id">HTTP_RARE_DOMAIN</span>
+          <span class="rule-weight"><b>6</b> pts</span>
+        </div>
+        <div class="rule-name">Rare domain new to the user</div>
+        <div class="rule-cond">Domain never seen for the user and seen by &lt;= K users overall.</div>
+        <div class="rule-foot">
+          <span class="pill neutral">Suspicious Web Activity</span>
+          <span class="tag">1× fired</span>
+        </div>
+      </div>
+    
+      <div class="rule-card reveal">
+        <div class="between">
+          <span class="rule-id">HTTP_EXFIL_SERVICE</span>
+          <span class="rule-weight"><b>12</b> pts</span>
+        </div>
+        <div class="rule-name">File-sharing / cloud upload site</div>
+        <div class="rule-cond">Domain on the file-sharing watch list.</div>
+        <div class="rule-foot">
+          <span class="pill neutral">Potential Data Exfiltration</span>
+          <span class="tag">17× fired</span>
+        </div>
+      </div>
+    
+  </div>
+
+  <div class="section-head">
+    <div>
+      <div class="label">CHAIN</div>
+      <h2>Correlation chains</h2>
+    </div>
+    <span class="panel-note">3 rules</span>
+  </div>
+  <div class="grid grid-3">
+    
+      <div class="rule-card reveal">
+        <div class="between">
+          <span class="rule-id">CHAIN_LOGIN_USB</span>
+          <span class="rule-weight"><b>25</b> pts</span>
+        </div>
+        <div class="rule-name">Suspicious login followed by USB</div>
+        <div class="rule-cond">Login finding then USB finding, same user, inside the correlation window.</div>
+        <div class="rule-foot">
+          <span class="pill neutral">Potential Data Exfiltration</span>
+          <span class="tag">4× fired</span>
+        </div>
+      </div>
+    
+      <div class="rule-card reveal">
+        <div class="between">
+          <span class="rule-id">CHAIN_LOGIN_HTTP</span>
+          <span class="rule-weight"><b>20</b> pts</span>
+        </div>
+        <div class="rule-name">Suspicious login followed by risky web activity</div>
+        <div class="rule-cond">Login finding then HTTP finding, same user, inside the correlation window.</div>
+        <div class="rule-foot">
+          <span class="pill neutral">Account Compromise</span>
+          <span class="tag">27× fired</span>
+        </div>
+      </div>
+    
+      <div class="rule-card reveal">
+        <div class="between">
+          <span class="rule-id">CHAIN_USB_HTTP</span>
+          <span class="rule-weight"><b>20</b> pts</span>
+        </div>
+        <div class="rule-name">USB and file-sharing activity together</div>
+        <div class="rule-cond">USB finding and exfil-service/HTTP finding, same user, inside the window.</div>
+        <div class="rule-foot">
+          <span class="pill neutral">Potential Data Exfiltration</span>
+          <span class="tag">4× fired</span>
+        </div>
+      </div>
+    
+  </div>
+
+  <div class="section-head">
+    <div>
+      <div class="label">INSIDER</div>
+      <h2>Multi-signal</h2>
+    </div>
+    <span class="panel-note">1 rule</span>
+  </div>
+  <div class="grid grid-3">
+    
+      <div class="rule-card reveal">
+        <div class="between">
+          <span class="rule-id">INSIDER_MULTI_SIGNAL</span>
+          <span class="rule-weight"><b>20</b> pts</span>
+        </div>
+        <div class="rule-name">Several different signals for one user in one incident</div>
+        <div class="rule-cond">&gt;= 2 distinct signal categories in the same correlation window.</div>
+        <div class="rule-foot">
+          <span class="pill neutral">Insider Threat</span>
+          <span class="tag">27× fired</span>
+        </div>
+      </div>
+    
+  </div>
+
+
+  </main>
+</div>
+
+<footer class="foot">
+  <span>UEBA-SIEM · analyst console · Flask · SQLite · Isolation Forest</span>
+  <span>generated by security.pipeline on security.simulation output (synthetic)</span>
+</footer>
+
+
+  
+
+
+<script src="assets/js/charts.js"></script>
+<script src="assets/js/ui.js"></script>
+
+
+<div style="position:fixed;left:0;right:0;bottom:0;z-index:80;background:#0e1116;color:#f2efe6;
+            font:600 11px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:uppercase;
+            padding:9px 16px;display:flex;justify-content:space-between;gap:12px">
+  <span>design demo · no backend, no database, no engine code</span>
+  <span>python · flask · sqlite · isolation forest</span>
+</div>
+<style>body{padding-bottom:38px}</style>
+</body>
+</html>

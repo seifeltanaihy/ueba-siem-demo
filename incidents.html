@@ -1,0 +1,1906 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Incidents · UEBA-SIEM</title>
+  <meta name="description" content="UEBA-SIEM detection console: behavioural baselines, weighted rules, correlated incidents.">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230e1116'/%3E%3Cpath d='M7 9h18M7 16h18M7 23h11' stroke='%23f2efe6' stroke-width='3'/%3E%3Cpath d='M24 21l3 3-3 3' stroke='%23ff4b26' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+</head>
+<body class="page-incidents">
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-text"><strong>UEBA·SIEM</strong><span>detection console</span></span>
+    </a>
+
+    <nav class="nav">
+      <a class="nav-item " href="index.html"><span class="n">01</span>Overview</a>
+      <a class="nav-item is-active" href="incidents.html"><span class="n">02</span>Incidents<span class="nav-count">53</span></a>
+      <a class="nav-item " href="users.html"><span class="n">03</span>Users</a>
+      <a class="nav-item " href="rules.html"><span class="n">04</span>Rules</a>
+      <a class="nav-item " href="evaluation.html"><span class="n">05</span>CERT results</a>
+      <a class="nav-item " href="model.html"><span class="n">06</span>AI model</a>
+      <a class="nav-item " href="security.html"><span class="n">07</span>Security</a>
+      <a class="nav-item " href="engine.html"><span class="n">08</span>Engine &amp; API</a>
+    </nav>
+
+    <div class="tb-tools">
+      <form class="search" action="incidents.html" method="get" role="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+        <input class="search-input" type="search" name="q" placeholder="Search incident, user…" value="" aria-label="Search incidents">
+        <kbd>/</kbd>
+      </form>
+      <div class="clock" id="clock">--:--:--</div>
+      <div class="stamp">live</div>
+      <button class="nav-toggle" data-nav-toggle aria-label="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <section class="pagehead">
+    <div>
+      <div class="eyebrow">// triage</div>
+      <h1>Incident queue</h1>
+      Correlated incidents only: a chain is raised when it is severe, spans two signal families, or touches the blocklist.
+    </div>
+    <div class="head-side">
+  <div class="head-stat"><div class="v">53</div><div class="k">incidents</div></div>
+  <div class="head-stat"><div class="v">53</div><div class="k">open</div></div>
+  <div class="head-stat"><div class="v">14</div><div class="k">critical</div></div>
+</div>
+  </section>
+
+  <main class="content">
+    
+<div class="row" style="margin-bottom:18px">
+  <a class="chip is-on" href="incidents.html?status=&amp;threat=&amp;q=&amp;sort=risk">All <span class="n">53</span></a>
+  
+    <a class="chip " href="incidents.html?level=Critical&amp;status=&amp;threat=&amp;q=&amp;sort=risk">Critical <span class="n">14</span></a>
+  
+    <a class="chip " href="incidents.html?level=High&amp;status=&amp;threat=&amp;q=&amp;sort=risk">High <span class="n">13</span></a>
+  
+    <a class="chip " href="incidents.html?level=Medium&amp;status=&amp;threat=&amp;q=&amp;sort=risk">Medium <span class="n">26</span></a>
+  
+    <a class="chip " href="incidents.html?level=Low&amp;status=&amp;threat=&amp;q=&amp;sort=risk">Low <span class="n">0</span></a>
+  
+</div>
+
+<form class="filters" method="get" action="incidents.html">
+  <input type="hidden" name="level" value="">
+  <div class="field">
+    <label for="f-status">Status</label>
+    <select class="input" id="f-status" name="status" onchange="this.form.submit()">
+      <option value="">Any</option>
+      
+        <option value="New" >New (53)</option>
+      
+        <option value="Investigating" >Investigating (0)</option>
+      
+        <option value="Resolved" >Resolved (0)</option>
+      
+    </select>
+  </div>
+  <div class="field">
+    <label for="f-threat">Threat type</label>
+    <select class="input" id="f-threat" name="threat" onchange="this.form.submit()">
+      <option value="">Any</option>
+      <option value="Suspicious Login" >Suspicious Login</option><option value="Account Compromise" >Account Compromise</option><option value="Insider Threat" >Insider Threat</option><option value="Suspicious Web Activity" >Suspicious Web Activity</option><option value="Potential Data Exfiltration" >Potential Data Exfiltration</option><option value="Unusual USB Activity" >Unusual USB Activity</option>
+    </select>
+  </div>
+  <div class="field">
+    <label for="f-sort">Sort</label>
+    <select class="input" id="f-sort" name="sort" onchange="this.form.submit()">
+      <option value="risk" selected>Risk score</option>
+      <option value="time" >Newest first</option>
+      <option value="level" >Severity</option>
+    </select>
+  </div>
+  <div class="field" style="flex:1;min-width:220px">
+    <label for="f-q">Search</label>
+    <input class="input" id="f-q" name="q" value="" placeholder="incident id, user, device, threat">
+  </div>
+  <div class="field">
+    <label>&nbsp;</label>
+    <button class="btn" type="submit">Apply</button>
+  </div>
+  
+</form>
+
+<div class="between" style="margin:6px 0 12px">
+  <div class="label">53 incidents shown</div>
+  
+</div>
+
+<div class="table-wrap">
+  <table class="tbl">
+    <thead>
+      <tr><th>Incident</th><th>User</th><th>Threats</th><th>Risk</th><th>Window</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+      
+        <tr onclick="location.href='incident-INC-1AF3BFB883.html'" style="cursor:pointer">
+          <td>
+            <span class="id">INC-1AF3BFB883</span>
+            <div class="dim mono" style="font-size:10px">06 Feb 2010 · 03:04</div>
+          </td>
+          <td>
+            <div class="who"><span class="avatar">01</span>
+              <span>
+                <div>u01</div>
+                <div class="dim mono" style="font-size:10px">PC-u01</div>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:6px">
+              <span class="tag">Account Compromise</span><span class="tag">Insider Threat</span>
+              <span class="tag">+2</span>
+            </div>
+          </td>
+          <td>
+            <div class="risk critical">
+              <span class="num">100</span>
+              <span class="bar"><i style="width:100.0%"></i></span>
+            </div>
+            <span class="pill crit" style="margin-top:6px">Critical</span>
+          </td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">03:04 → 03:20</td>
+          <td>
+            <span class="pill neutral">New</span>
+            
+          </td>
+        </tr>
+      
+        <tr onclick="location.href='incident-INC-EAF3BFB883.html'" style="cursor:pointer">
+          <td>
+            <span class="id">INC-EAF3BFB883</span>
+            <div class="dim mono" style="font-size:10px">06 Feb 2010 · 03:04</div>
+          </td>
+          <td>
+            <div class="who"><span class="avatar">01</span>
+              <span>
+                <div>u01</div>
+                <div class="dim mono" style="font-size:10px">PC-u01</div>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:6px">
+              <span class="tag">Account Compromise</span><span class="tag">Insider Threat</span>
+              <span class="tag">+2</span>
+            </div>
+          </td>
+          <td>
+            <div class="risk critical">
+              <span class="num">100</span>
+              <span class="bar"><i style="width:100.0%"></i></span>
+            </div>
+            <span class="pill crit" style="margin-top:6px">Critical</span>
+          </td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">03:04 → 03:20</td>
+          <td>
+            <span class="pill neutral">New</span>
+            
+          </td>
+        </tr>
+      
+        <tr onclick="location.href='incident-INC-2AF3BFB883.html'" style="cursor:pointer">
+          <td>
+            <span class="id">INC-2AF3BFB883</span>
+            <div class="dim mono" style="font-size:10px">27 Feb 2010 · 03:04</div>
+          </td>
+          <td>
+            <div class="who"><span class="avatar">07</span>
+              <span>
+                <div>u07</div>
+                <div class="dim mono" style="font-size:10px">PC-u07</div>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:6px">
+              <span class="tag">Account Compromise</span><span class="tag">Insider Threat</span>
+              <span class="tag">+2</span>
+            </div>
+          </td>
+          <td>
+            <div class="risk critical">
+              <span class="num">100</span>
+              <span class="bar"><i style="width:100.0%"></i></span>
+            </div>
+            <span class="pill crit" style="margin-top:6px">Critical</span>
+          </td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">03:04 → 03:20</td>
+          <td>
+            <span class="pill neutral">New</span>
+            
+          </td>
+        </tr>
+      
+        <tr onclick="location.href='incident-INC-26CBBD54DB.html'" style="cursor:pointer">
+          <td>
+            <span class="id">INC-26CBBD54DB</span>
+            <div class="dim mono" style="font-size:10px">03 Mar 2010 · 20:00</div>
+          </td>
+          <td>
+            <div class="who"><span class="avatar">11</span>
+              <span>
+                <div>u11</div>
+                <div class="dim mono" style="font-size:10px">PC-u11</div>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:6px">
+              <span class="tag">Potential Data Exfiltration</span><span class="tag">Account Compromise</span>
+              <span class="tag">+3</span>
+            </div>
+          </td>
+          <td>
+            <div class="risk critical">
+              <span class="num">100</span>
+              <span class="bar"><i style="width:100.0%"></i></span>
+            </div>
+            <span class="pill crit" style="margin-top:6px">Critical</span>
+          </td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">20:00 → 20:10</td>
+          <td>
+            <span class="pill neutral">New</span>
+            
+          </td>
+        </tr>
+      
+        <tr onclick="location.href='incident-INC-3AF3BFB883.html'" style="cursor:pointer">
+          <td>
+            <span class="id">INC-3AF3BFB883</span>
+            <div class="dim mono" style="font-size:10px">20 Mar 2010 · 03:04</div>
+          </td>
+          <td>
+            <div class="who"><span class="avatar">13</span>
+              <span>
+                <div>u13</div>
+                <div class="dim mono" style="font-size:10px">PC-u13</div>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:6px">
+              <span class="tag">Account Compromise</span><span class="tag">Insider Threat</span>
+              <span class="tag">+2</span>
+            </div>
+          </td>
+          <td>
+            <div class="risk critical">
+              <span class="num">100</span>
+              <span class="bar"><i style="width:100.0%"></i></span>
+            </div>
+            <span class="pill crit" style="margin-top:6px">Critical</span>
+          </td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">03:04 → 03:20</td>
+          <td>
+            <span class="pill neutral">New</span>
+            
+          </td>
+        </tr>
+      
+        <tr onclick="location.href='incident-INC-4AF3BFB883.html'" style="cursor:pointer">
+          <td>
+            <span class="id">INC-4AF3BFB883</span>
+            <div class="dim mono" style="font-size:10px">10 Apr 2010 · 03:04</div>
+          </td>
+          <td>
+            <div class="who"><span class="avatar">19</span>
+              <span>
+                <div>u19</div>
+                <div class="dim mono" style="font-size:10px">PC-u19</div>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:6px">
+              <span class="tag">Account Compromise</span><span class="tag">Insider Threat</span>
+              <span class="tag">+2</span>
+            </div>
+          </td>
+          <td>
+            <div class="risk critical">
+              <span class="num">100</span>
+              <span class="bar"><i style="width:100.0%"></i></span>
+            </div>
+            <span class="pill crit" style="margin-top:6px">Critical</span>
+          </td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">03:04 → 03:20</td>
+          <td>
+            <span class="pill neutral">New</span>
+            
+          </td>
+        </tr>
+      
+        <tr onclick="location.href='incident-INC-5AF3BFB883.html'" style="cursor:pointer">
+          <td>
+            <span class="id">INC-5AF3BFB883</span>
+            <div class="dim mono" style="font-size:10px">01 May 2010 · 03:04</div>
+          </td>
+          <td>
+            <div class="who"><span class="avatar">01</span>
+              <span>
+                <div>u01</div>
+                <div class="dim mono" style="font-size:10px">PC-u01</div>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:6px">
+              <span class="tag">Account Compromise</span><span class="tag">Insider Threat</span>
+              <span class="tag">+2</span>
+            </div>
+          </td>
+          <td>
+            <div class="risk critical">
+              <span class="num">100</span>
+              <span class="bar"><i style="width:100.0%"></i></span>
+            </div>
+            <span class="pill crit" style="margin-top:6px">Critical</span>
+          </td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">03:04 → 03:20</td>
+          <td>
+            <span class="pill neutral">New</span>
+            
+          </td>
+        </tr>
+      
+        <tr onclick="location.href='incident-INC-536ECFAA62.html'" style="cursor:pointer">
+          <td>
+            <span class="id">INC-536ECFAA62</span>
+            <div class="dim mono" style="font-size:10px">03 May 2010 · 22:30</div>
+          </td>
+          <td>
+            <div class="who"><span class="avatar">02</span>
+              <span>
+                <div>u02</div>
+                <div class="dim mono" style="font-size:10px">PC-u02</div>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:6px">
+              <span class="tag">Potential Data Exfiltration</span><span class="tag">Account Compromise</span>
+              <span class="tag">+3</span>
+            </div>
+          </td>
+          <td>
+            <div class="risk critical">
+              <span class="num">100</span>
+              <span class="bar"><i style="width:100.0%"></i></span>
+            </div>
+            <span class="pill crit" style="margin-top:6px">Critical</span>
+          </td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">22:30 → 22:50</td>
+          <td>
+            <span class="pill neutral">New</span>
+            
+          </td>
+        </tr>
+      
+        <tr onclick="location.href='incident-INC-6AF3BFB883.html'" style="cursor:pointer">
+          <td>
+            <span class="id">INC-6AF3BFB883</span>
+            <div class="dim mono" style="font-size:10px">22 May 2010 · 03:04</div>
+          </td>
+          <td>
+            <div class="who"><span class="avatar">07</span>
+              <span>
+                <div>u07</div>
+                <div class="dim mono" style="font-size:10px">PC-u07</div>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:6px">
+              <span class="tag">Account Compromise</span><span class="tag">Insider Threat</span>
+              <span class="tag">+2</span>
+            </div>
+          </td>
+          <td>
+            <div class="risk critical">
+              <span class="num">100</span>
+              <span class="bar"><i style="width:100.0%"></i></span>
+            </div>
+            <span class="pill crit" style="margin-top:6px">Critical</span>
+          </td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">03:04 → 03:20</td>
+          <td>
+            <span class="pill neutral">New</span>
+            
+          </td>
+        </tr>
+      
+        <tr onclick="location.href='incident-INC-636ECFAA62.html'" style="cursor:pointer">
+          <td>
+            <span class="id">INC-636ECFAA62</span>
+            <div class="dim mono" style="font-size:10px">24 May 2010 · 22:30</div>
+          </td>
+          <td>
+            <div class="who"><span class="avatar">08</span>
+              <span>
+                <div>u08</div>
+                <div class="dim mono" style="font-size:10px">PC-u08</div>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:6px">
+              <span class="tag">Potential Data Exfiltration</span><span class="tag">Account Compromise</span>
+              <span class="tag">+3</span>
+            </div>
+          </td>
+          <td>
+            <div class="risk critical">
+              <span class="num">100</span>
+              <span class="bar"><i style="width:100.0%"></i></span>
+            </div>
+            <span class="pill crit" style="margin-top:6px">Critical</span>
+          </td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">22:30 → 22:50</td>
+          <td>
+            <span class="pill neutral">New</span>
+            
+          </td>
+        </tr>
+      
+        <tr onclick="location.href='incident-INC-7AF3BFB883.html'" style="cursor:pointer">
+          <td>
+            <span class="id">INC-7AF3BFB883</span>
+            <div class="dim mono" style="font-size:10px">12 Jun 2010 · 03:04</div>
+          </td>
+          <td>
+            <div class="who"><span class="avatar">13</span>
+              <span>
+                <div>u13</div>
+                <div class="dim mono" style="font-size:10px">PC-u13</div>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:6px">
+              <span class="tag">Account Compromise</span><span class="tag">Insider Threat</span>
+              <span class="tag">+2</span>
+            </div>
+          </td>
+          <td>
+            <div class="risk critical">
+              <span class="num">100</span>
+              <span class="bar"><i style="width:100.0%"></i></span>
+            </div>
+            <span class="pill crit" style="margin-top:6px">Critical</span>
+          </td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">03:04 → 03:20</td>
+          <td>
+            <span class="pill neutral">New</span>
+            
+          </td>
+        </tr>
+      
+        <tr onclick="location.href='incident-INC-76CBBD54DB.html'" style="cursor:pointer">
+          <td>
+            <span class="id">INC-76CBBD54DB</span>
+            <div class="dim mono" style="font-size:10px">16 Jun 2010 · 20:00</div>
+          </td>
+          <td>
+            <div class="who"><span class="avatar">17</span>
+              <span>
+                <div>u17</div>
+                <div class="dim mono" style="font-size:10px">PC-u17</div>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:6px">
+              <span class="tag">Potential Data Exfiltration</span><span class="tag">Account Compromise</span>
+              <span class="tag">+3</span>
+            </div>
+          </td>
+          <td>
+            <div class="risk critical">
+              <span class="num">100</span>
+              <span class="bar"><i style="width:100.0%"></i></span>
+            </div>
+            <span class="pill crit" style="margin-top:6px">Critical</span>
+          </td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">20:00 → 20:10</td>
+          <td>
+            <span class="pill neutral">New</span>
+            
+          </td>
+        </tr>
+      
+        <tr onclick="location.href='incident-INC-8AF3BFB883.html'" style="cursor:pointer">
+          <td>
+            <span class="id">INC-8AF3BFB883</span>
+            <div class="dim mono" style="font-size:10px">03 Jul 2010 · 03:04</div>
+          </td>
+          <td>
+            <div class="who"><span class="avatar">19</span>
+              <span>
+                <div>u19</div>
+                <div class="dim mono" style="font-size:10px">PC-u19</div>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:6px">
+              <span class="tag">Account Compromise</span><span class="tag">Insider Threat</span>
+              <span class="tag">+2</span>
+            </div>
+          </td>
+          <td>
+            <div class="risk critical">
+              <span class="num">100</span>
+              <span class="bar"><i style="width:100.0%"></i></span>
+            </div>
+            <span class="pill crit" style="margin-top:6px">Critical</span>
+          </td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">03:04 → 03:20</td>
+          <td>
+            <span class="pill neutral">New</span>
+            
+          </td>
+        </tr>
+      
+        <tr onclick="location.href='incident-INC-9F2F24F69F.html'" style="cursor:pointer">
+          <td>
+            <span class="id">INC-9F2F24F69F</span>
+            <div class="dim mono" style="font-size:10px">10 Feb 2010 · 20:00</div>
+          </td>
+          <td>
+            <div class="who"><span class="avatar">05</span>
+              <span>
+                <div>u05</div>
+                <div class="dim mono" style="font-size:10px">PC-u05</div>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:6px">
+              <span class="tag">Potential Data Exfiltration</span><span class="tag">Account Compromise</span>
+              <span class="tag">+2</span>
+            </div>
+          </td>
+          <td>
+            <div class="risk critical">
+              <span class="num">82</span>
+              <span class="bar"><i style="width:82.0%"></i></span>
+            </div>
+            <span class="pill crit" style="margin-top:6px">Critical</span>
+          </td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">20:00 → 20:10</td>
+          <td>
+            <span class="pill neutral">New</span>
+            
+          </td>
+        </tr>
+      
+        <tr onclick="location.href='incident-INC-11352B4664.html'" style="cursor:pointer">
+          <td>
+            <span class="id">INC-11352B4664</span>
+            <div class="dim mono" style="font-size:10px">08 Feb 2010 · 22:30</div>
+          </td>
+          <td>
+            <div class="who"><span class="avatar">02</span>
+              <span>
+                <div>u02</div>
+                <div class="dim mono" style="font-size:10px">PC-u02</div>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:6px">
+              <span class="tag">Potential Data Exfiltration</span><span class="tag">Account Compromise</span>
+              <span class="tag">+2</span>
+            </div>
+          </td>
+          <td>
+            <div class="risk high">
+              <span class="num">67</span>
+              <span class="bar"><i style="width:67.0%"></i></span>
+            </div>
+            <span class="pill high" style="margin-top:6px">High</span>
+          </td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">22:30 → 22:50</td>
+          <td>
+            <span class="pill neutral">New</span>
+            
+          </td>
+        </tr>
+      
+        <tr onclick="location.href='incident-INC-1F2F24F69F.html'" style="cursor:pointer">
+          <td>
+            <span class="id">INC-1F2F24F69F</span>
+            <div class="dim mono" style="font-size:10px">10 Feb 2010 · 20:00</div>
+          </td>
+          <td>
+            <div class="who"><span class="avatar">05</span>
+              <span>
+                <div>u05</div>
+                <div class="dim mono" style="font-size:10px">PC-u05</div>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:6px">
+              <span class="tag">Potential Data Exfiltration</span><span class="tag">Account Compromise</span>
+              <span class="tag">+2</span>
+            </div>
+          </td>
+          <td>
+            <div class="risk high">
+              <span class="num">67</span>
+              <span class="bar"><i style="width:67.0%"></i></span>
+            </div>
+            <span class="pill high" style="margin-top:6px">High</span>
+          </td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">20:00 → 20:10</td>
+          <td>
+            <span class="pill neutral">New</span>
+            
+          </td>
+        </tr>
+      
+        <tr onclick="location.href='incident-INC-21352B4664.html'" style="cursor:pointer">
+          <td>
+            <span class="id">INC-21352B4664</span>
+            <div class="dim mono" style="font-size:10px">01 Mar 2010 · 22:30</div>
+          </td>
+          <td>
+            <div class="who"><span class="avatar">08</span>
+              <span>
+                <div>u08</div>
+                <div class="dim mono" style="font-size:10px">PC-u08</div>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:6px">
+              <span class="tag">Potential Data Exfiltration</span><span class="tag">Account Compromise</span>
+              <span class="tag">+2</span>
+            </div>
+          </td>
+          <td>
+            <div class="risk high">
+              <span class="num">67</span>
+              <span class="bar"><i style="width:67.0%"></i></span>
+            </div>
+            <span class="pill high" style="margin-top:6px">High</span>
+          </td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">22:30 → 22:50</td>
+          <td>
+            <span class="pill neutral">New</span>
+            
+          </td>
+        </tr>
+      
+        <tr onclick="location.href='incident-INC-31352B4664.html'" style="cursor:pointer">
+          <td>
+            <span class="id">INC-31352B4664</span>
+            <div class="dim mono" style="font-size:10px">22 Mar 2010 · 22:30</div>
+          </td>
+          <td>
+            <div class="who"><span class="avatar">14</span>
+              <span>
+                <div>u14</div>
+                <div class="dim mono" style="font-size:10px">PC-u14</div>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:6px">
+              <span class="tag">Potential Data Exfiltration</span><span class="tag">Account Compromise</span>
+              <span class="tag">+2</span>
+            </div>
+          </td>
+          <td>
+            <div class="risk high">
+              <span class="num">67</span>
+              <span class="bar"><i style="width:67.0%"></i></span>
+            </div>
+            <span class="pill high" style="margin-top:6px">High</span>
+          </td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">22:30 → 22:50</td>
+          <td>
+            <span class="pill neutral">New</span>
+            
+          </td>
+        </tr>
+      
+        <tr onclick="location.href='incident-INC-3F2F24F69F.html'" style="cursor:pointer">
+          <td>
+            <span class="id">INC-3F2F24F69F</span>
+            <div class="dim mono" style="font-size:10px">24 Mar 2010 · 20:00</div>
+          </td>
+          <td>
+            <div class="who"><span class="avatar">17</span>
+              <span>
+                <div>u17</div>
+                <div class="dim mono" style="font-size:10px">PC-u17</div>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:6px">
+              <span class="tag">Potential Data Exfiltration</span><span class="tag">Account Compromise</span>
+              <span class="tag">+2</span>
+            </div>
+          </td>
+          <td>
+            <div class="risk high">
+              <span class="num">67</span>
+              <span class="bar"><i style="width:67.0%"></i></span>
+            </div>
+            <span class="pill high" style="margin-top:6px">High</span>
+          </td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">20:00 → 20:10</td>
+          <td>
+            <span class="pill neutral">New</span>
+            
+          </td>
+        </tr>
+      
+        <tr onclick="location.href='incident-INC-41352B4664.html'" style="cursor:pointer">
+          <td>
+            <span class="id">INC-41352B4664</span>
+            <div class="dim mono" style="font-size:10px">12 Apr 2010 · 22:30</div>
+          </td>
+          <td>
+            <div class="who"><span class="avatar">20</span>
+              <span>
+                <div>u20</div>
+                <div class="dim mono" style="font-size:10px">PC-u20</div>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:6px">
+              <span class="tag">Potential Data Exfiltration</span><span class="tag">Account Compromise</span>
+              <span class="tag">+2</span>
+            </div>
+          </td>
+          <td>
+            <div class="risk high">
+              <span class="num">67</span>
+              <span class="bar"><i style="width:67.0%"></i></span>
+            </div>
+            <span class="pill high" style="margin-top:6px">High</span>
+          </td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">22:30 → 22:50</td>
+          <td>
+            <span class="pill neutral">New</span>
+            
+          </td>
+        </tr>
+      
+        <tr onclick="location.href='incident-INC-4F2F24F69F.html'" style="cursor:pointer">
+          <td>
+            <span class="id">INC-4F2F24F69F</span>
+            <div class="dim mono" style="font-size:10px">14 Apr 2010 · 20:00</div>
+          </td>
+          <td>
+            <div class="who"><span class="avatar">23</span>
+              <span>
+                <div>u23</div>
+                <div class="dim mono" style="font-size:10px">PC-u23</div>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:6px">
+              <span class="tag">Potential Data Exfiltration</span><span class="tag">Account Compromise</span>
+              <span class="tag">+2</span>
+            </div>
+          </td>
+          <td>
+            <div class="risk high">
+              <span class="num">67</span>
+              <span class="bar"><i style="width:67.0%"></i></span>
+            </div>
+            <span class="pill high" style="margin-top:6px">High</span>
+          </td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">20:00 → 20:10</td>
+          <td>
+            <span class="pill neutral">New</span>
+            
+          </td>
+        </tr>
+      
+        <tr onclick="location.href='incident-INC-5F2F24F69F.html'" style="cursor:pointer">
+          <td>
+            <span class="id">INC-5F2F24F69F</span>
+            <div class="dim mono" style="font-size:10px">05 May 2010 · 20:00</div>
+          </td>
+          <td>
+            <div class="who"><span class="avatar">05</span>
+              <span>
+                <div>u05</div>
+                <div class="dim mono" style="font-size:10px">PC-u05</div>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:6px">
+              <span class="tag">Potential Data Exfiltration</span><span class="tag">Account Compromise</span>
+              <span class="tag">+2</span>
+            </div>
+          </td>
+          <td>
+            <div class="risk high">
+              <span class="num">67</span>
+              <span class="bar"><i style="width:67.0%"></i></span>
+            </div>
+            <span class="pill high" style="margin-top:6px">High</span>
+          </td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">20:00 → 20:10</td>
+          <td>
+            <span class="pill neutral">New</span>
+            
+          </td>
+        </tr>
+      
+        <tr onclick="location.href='incident-INC-6F2F24F69F.html'" style="cursor:pointer">
+          <td>
+            <span class="id">INC-6F2F24F69F</span>
+            <div class="dim mono" style="font-size:10px">26 May 2010 · 20:00</div>
+          </td>
+          <td>
+            <div class="who"><span class="avatar">11</span>
+              <span>
+                <div>u11</div>
+                <div class="dim mono" style="font-size:10px">PC-u11</div>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:6px">
+              <span class="tag">Potential Data Exfiltration</span><span class="tag">Account Compromise</span>
+              <span class="tag">+2</span>
+            </div>
+          </td>
+          <td>
+            <div class="risk high">
+              <span class="num">67</span>
+              <span class="bar"><i style="width:67.0%"></i></span>
+            </div>
+            <span class="pill high" style="margin-top:6px">High</span>
+          </td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">20:00 → 20:10</td>
+          <td>
+            <span class="pill neutral">New</span>
+            
+          </td>
+        </tr>
+      
+        <tr onclick="location.href='incident-INC-71352B4664.html'" style="cursor:pointer">
+          <td>
+            <span class="id">INC-71352B4664</span>
+            <div class="dim mono" style="font-size:10px">14 Jun 2010 · 22:30</div>
+          </td>
+          <td>
+            <div class="who"><span class="avatar">14</span>
+              <span>
+                <div>u14</div>
+                <div class="dim mono" style="font-size:10px">PC-u14</div>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:6px">
+              <span class="tag">Potential Data Exfiltration</span><span class="tag">Account Compromise</span>
+              <span class="tag">+2</span>
+            </div>
+          </td>
+          <td>
+            <div class="risk high">
+              <span class="num">67</span>
+              <span class="bar"><i style="width:67.0%"></i></span>
+            </div>
+            <span class="pill high" style="margin-top:6px">High</span>
+          </td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">22:30 → 22:50</td>
+          <td>
+            <span class="pill neutral">New</span>
+            
+          </td>
+        </tr>
+      
+        <tr onclick="location.href='incident-INC-81352B4664.html'" style="cursor:pointer">
+          <td>
+            <span class="id">INC-81352B4664</span>
+            <div class="dim mono" style="font-size:10px">05 Jul 2010 · 22:30</div>
+          </td>
+          <td>
+            <div class="who"><span class="avatar">20</span>
+              <span>
+                <div>u20</div>
+                <div class="dim mono" style="font-size:10px">PC-u20</div>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:6px">
+              <span class="tag">Potential Data Exfiltration</span><span class="tag">Account Compromise</span>
+              <span class="tag">+2</span>
+            </div>
+          </td>
+          <td>
+            <div class="risk high">
+              <span class="num">67</span>
+              <span class="bar"><i style="width:67.0%"></i></span>
+            </div>
+            <span class="pill high" style="margin-top:6px">High</span>
+          </td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">22:30 → 22:50</td>
+          <td>
+            <span class="pill neutral">New</span>
+            
+          </td>
+        </tr>
+      
+        <tr onclick="location.href='incident-INC-8F2F24F69F.html'" style="cursor:pointer">
+          <td>
+            <span class="id">INC-8F2F24F69F</span>
+            <div class="dim mono" style="font-size:10px">07 Jul 2010 · 20:00</div>
+          </td>
+          <td>
+            <div class="who"><span class="avatar">23</span>
+              <span>
+                <div>u23</div>
+                <div class="dim mono" style="font-size:10px">PC-u23</div>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:6px">
+              <span class="tag">Potential Data Exfiltration</span><span class="tag">Account Compromise</span>
+              <span class="tag">+2</span>
+            </div>
+          </td>
+          <td>
+            <div class="risk high">
+              <span class="num">67</span>
+              <span class="bar"><i style="width:67.0%"></i></span>
+            </div>
+            <span class="pill high" style="margin-top:6px">High</span>
+          </td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">20:00 → 20:10</td>
+          <td>
+            <span class="pill neutral">New</span>
+            
+          </td>
+        </tr>
+      
+        <tr onclick="location.href='incident-INC-6BC0DEB722.html'" style="cursor:pointer">
+          <td>
+            <span class="id">INC-6BC0DEB722</span>
+            <div class="dim mono" style="font-size:10px">21 May 2010 · 07:26</div>
+          </td>
+          <td>
+            <div class="who"><span class="avatar">04</span>
+              <span>
+                <div>u04</div>
+                <div class="dim mono" style="font-size:10px">PC-u04</div>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:6px">
+              <span class="tag">Account Compromise</span><span class="tag">Insider Threat</span>
+              <span class="tag">+2</span>
+            </div>
+          </td>
+          <td>
+            <div class="risk high">
+              <span class="num">54</span>
+              <span class="bar"><i style="width:54.0%"></i></span>
+            </div>
+            <span class="pill high" style="margin-top:6px">High</span>
+          </td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">07:26 → 11:00</td>
+          <td>
+            <span class="pill neutral">New</span>
+            
+          </td>
+        </tr>
+      
+        <tr onclick="location.href='incident-INC-44DA65CF45.html'" style="cursor:pointer">
+          <td>
+            <span class="id">INC-44DA65CF45</span>
+            <div class="dim mono" style="font-size:10px">13 Apr 2010 · 11:00</div>
+          </td>
+          <td>
+            <div class="who"><span class="avatar">22</span>
+              <span>
+                <div>u22</div>
+                <div class="dim mono" style="font-size:10px">PC-u22</div>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:6px">
+              <span class="tag">Unusual USB Activity</span>
+              
+            </div>
+          </td>
+          <td>
+            <div class="risk medium">
+              <span class="num">47</span>
+              <span class="bar"><i style="width:47.0%"></i></span>
+            </div>
+            <span class="pill med" style="margin-top:6px">Medium</span>
+          </td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">11:00 → 11:35</td>
+          <td>
+            <span class="pill neutral">New</span>
+            
+          </td>
+        </tr>
+      
+        <tr onclick="location.href='incident-INC-3C5E2D322B.html'" style="cursor:pointer">
+          <td>
+            <span class="id">INC-3C5E2D322B</span>
+            <div class="dim mono" style="font-size:10px">23 Mar 2010 · 02:00</div>
+          </td>
+          <td>
+            <div class="who"><span class="avatar">15</span>
+              <span>
+                <div>u15</div>
+                <div class="dim mono" style="font-size:10px">PC-u15</div>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:6px">
+              <span class="tag">Account Compromise</span><span class="tag">Suspicious Login</span>
+              
+            </div>
+          </td>
+          <td>
+            <div class="risk medium">
+              <span class="num">43</span>
+              <span class="bar"><i style="width:43.0%"></i></span>
+            </div>
+            <span class="pill med" style="margin-top:6px">Medium</span>
+          </td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">02:00 → 02:00</td>
+          <td>
+            <span class="pill neutral">New</span>
+            
+          </td>
+        </tr>
+      
+        <tr onclick="location.href='incident-INC-1C5E2D322B.html'" style="cursor:pointer">
+          <td>
+            <span class="id">INC-1C5E2D322B</span>
+            <div class="dim mono" style="font-size:10px">09 Feb 2010 · 02:00</div>
+          </td>
+          <td>
+            <div class="who"><span class="avatar">03</span>
+              <span>
+                <div>u03</div>
+                <div class="dim mono" style="font-size:10px">PC-u03</div>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:6px">
+              <span class="tag">Account Compromise</span><span class="tag">Suspicious Login</span>
+              
+            </div>
+          </td>
+          <td>
+            <div class="risk medium">
+              <span class="num">35</span>
+              <span class="bar"><i style="width:35.0%"></i></span>
+            </div>
+            <span class="pill med" style="margin-top:6px">Medium</span>
+          </td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">02:00 → 02:00</td>
+          <td>
+            <span class="pill neutral">New</span>
+            
+          </td>
+        </tr>
+      
+        <tr onclick="location.href='incident-INC-2C5E2D322B.html'" style="cursor:pointer">
+          <td>
+            <span class="id">INC-2C5E2D322B</span>
+            <div class="dim mono" style="font-size:10px">02 Mar 2010 · 02:00</div>
+          </td>
+          <td>
+            <div class="who"><span class="avatar">09</span>
+              <span>
+                <div>u09</div>
+                <div class="dim mono" style="font-size:10px">PC-u09</div>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:6px">
+              <span class="tag">Account Compromise</span><span class="tag">Suspicious Login</span>
+              
+            </div>
+          </td>
+          <td>
+            <div class="risk medium">
+              <span class="num">35</span>
+              <span class="bar"><i style="width:35.0%"></i></span>
+            </div>
+            <span class="pill med" style="margin-top:6px">Medium</span>
+          </td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">02:00 → 02:00</td>
+          <td>
+            <span class="pill neutral">New</span>
+            
+          </td>
+        </tr>
+      
+        <tr onclick="location.href='incident-INC-4C5E2D322B.html'" style="cursor:pointer">
+          <td>
+            <span class="id">INC-4C5E2D322B</span>
+            <div class="dim mono" style="font-size:10px">13 Apr 2010 · 02:00</div>
+          </td>
+          <td>
+            <div class="who"><span class="avatar">21</span>
+              <span>
+                <div>u21</div>
+                <div class="dim mono" style="font-size:10px">PC-u21</div>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:6px">
+              <span class="tag">Account Compromise</span><span class="tag">Suspicious Login</span>
+              
+            </div>
+          </td>
+          <td>
+            <div class="risk medium">
+              <span class="num">35</span>
+              <span class="bar"><i style="width:35.0%"></i></span>
+            </div>
+            <span class="pill med" style="margin-top:6px">Medium</span>
+          </td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">02:00 → 02:00</td>
+          <td>
+            <span class="pill neutral">New</span>
+            
+          </td>
+        </tr>
+      
+        <tr onclick="location.href='incident-INC-5C5E2D322B.html'" style="cursor:pointer">
+          <td>
+            <span class="id">INC-5C5E2D322B</span>
+            <div class="dim mono" style="font-size:10px">04 May 2010 · 02:00</div>
+          </td>
+          <td>
+            <div class="who"><span class="avatar">03</span>
+              <span>
+                <div>u03</div>
+                <div class="dim mono" style="font-size:10px">PC-u03</div>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:6px">
+              <span class="tag">Account Compromise</span><span class="tag">Suspicious Login</span>
+              
+            </div>
+          </td>
+          <td>
+            <div class="risk medium">
+              <span class="num">35</span>
+              <span class="bar"><i style="width:35.0%"></i></span>
+            </div>
+            <span class="pill med" style="margin-top:6px">Medium</span>
+          </td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">02:00 → 02:00</td>
+          <td>
+            <span class="pill neutral">New</span>
+            
+          </td>
+        </tr>
+      
+        <tr onclick="location.href='incident-INC-6C5E2D322B.html'" style="cursor:pointer">
+          <td>
+            <span class="id">INC-6C5E2D322B</span>
+            <div class="dim mono" style="font-size:10px">25 May 2010 · 02:00</div>
+          </td>
+          <td>
+            <div class="who"><span class="avatar">09</span>
+              <span>
+                <div>u09</div>
+                <div class="dim mono" style="font-size:10px">PC-u09</div>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:6px">
+              <span class="tag">Account Compromise</span><span class="tag">Suspicious Login</span>
+              
+            </div>
+          </td>
+          <td>
+            <div class="risk medium">
+              <span class="num">35</span>
+              <span class="bar"><i style="width:35.0%"></i></span>
+            </div>
+            <span class="pill med" style="margin-top:6px">Medium</span>
+          </td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">02:00 → 02:00</td>
+          <td>
+            <span class="pill neutral">New</span>
+            
+          </td>
+        </tr>
+      
+        <tr onclick="location.href='incident-INC-7C5E2D322B.html'" style="cursor:pointer">
+          <td>
+            <span class="id">INC-7C5E2D322B</span>
+            <div class="dim mono" style="font-size:10px">15 Jun 2010 · 02:00</div>
+          </td>
+          <td>
+            <div class="who"><span class="avatar">15</span>
+              <span>
+                <div>u15</div>
+                <div class="dim mono" style="font-size:10px">PC-u15</div>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:6px">
+              <span class="tag">Account Compromise</span><span class="tag">Suspicious Login</span>
+              
+            </div>
+          </td>
+          <td>
+            <div class="risk medium">
+              <span class="num">35</span>
+              <span class="bar"><i style="width:35.0%"></i></span>
+            </div>
+            <span class="pill med" style="margin-top:6px">Medium</span>
+          </td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">02:00 → 02:00</td>
+          <td>
+            <span class="pill neutral">New</span>
+            
+          </td>
+        </tr>
+      
+        <tr onclick="location.href='incident-INC-8C5E2D322B.html'" style="cursor:pointer">
+          <td>
+            <span class="id">INC-8C5E2D322B</span>
+            <div class="dim mono" style="font-size:10px">06 Jul 2010 · 02:00</div>
+          </td>
+          <td>
+            <div class="who"><span class="avatar">21</span>
+              <span>
+                <div>u21</div>
+                <div class="dim mono" style="font-size:10px">PC-u21</div>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:6px">
+              <span class="tag">Account Compromise</span><span class="tag">Suspicious Login</span>
+              
+            </div>
+          </td>
+          <td>
+            <div class="risk medium">
+              <span class="num">35</span>
+              <span class="bar"><i style="width:35.0%"></i></span>
+            </div>
+            <span class="pill med" style="margin-top:6px">Medium</span>
+          </td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">02:00 → 02:00</td>
+          <td>
+            <span class="pill neutral">New</span>
+            
+          </td>
+        </tr>
+      
+        <tr onclick="location.href='incident-INC-B7778E057D.html'" style="cursor:pointer">
+          <td>
+            <span class="id">INC-B7778E057D</span>
+            <div class="dim mono" style="font-size:10px">04 Feb 2010 · 19:10</div>
+          </td>
+          <td>
+            <div class="who"><span class="avatar">21</span>
+              <span>
+                <div>u21</div>
+                <div class="dim mono" style="font-size:10px">PC-u21</div>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:6px">
+              <span class="tag">Suspicious Login</span>
+              
+            </div>
+          </td>
+          <td>
+            <div class="risk medium">
+              <span class="num">33</span>
+              <span class="bar"><i style="width:33.0%"></i></span>
+            </div>
+            <span class="pill med" style="margin-top:6px">Medium</span>
+          </td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">19:10 → 19:10</td>
+          <td>
+            <span class="pill neutral">New</span>
+            
+          </td>
+        </tr>
+      
+        <tr onclick="location.href='incident-INC-1C4BB8CDEC.html'" style="cursor:pointer">
+          <td>
+            <span class="id">INC-1C4BB8CDEC</span>
+            <div class="dim mono" style="font-size:10px">10 Feb 2010 · 13:00</div>
+          </td>
+          <td>
+            <div class="who"><span class="avatar">06</span>
+              <span>
+                <div>u06</div>
+                <div class="dim mono" style="font-size:10px">PC-u06</div>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:6px">
+              <span class="tag">Suspicious Web Activity</span>
+              
+            </div>
+          </td>
+          <td>
+            <div class="risk medium">
+              <span class="num">32</span>
+              <span class="bar"><i style="width:32.0%"></i></span>
+            </div>
+            <span class="pill med" style="margin-top:6px">Medium</span>
+          </td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">13:00 → 13:05</td>
+          <td>
+            <span class="pill neutral">New</span>
+            
+          </td>
+        </tr>
+      
+        <tr onclick="location.href='incident-INC-AC4BB8CDEC.html'" style="cursor:pointer">
+          <td>
+            <span class="id">INC-AC4BB8CDEC</span>
+            <div class="dim mono" style="font-size:10px">10 Feb 2010 · 13:00</div>
+          </td>
+          <td>
+            <div class="who"><span class="avatar">06</span>
+              <span>
+                <div>u06</div>
+                <div class="dim mono" style="font-size:10px">PC-u06</div>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:6px">
+              <span class="tag">Suspicious Web Activity</span>
+              
+            </div>
+          </td>
+          <td>
+            <div class="risk medium">
+              <span class="num">32</span>
+              <span class="bar"><i style="width:32.0%"></i></span>
+            </div>
+            <span class="pill med" style="margin-top:6px">Medium</span>
+          </td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">13:00 → 13:05</td>
+          <td>
+            <span class="pill neutral">New</span>
+            
+          </td>
+        </tr>
+      
+        <tr onclick="location.href='incident-INC-2C4BB8CDEC.html'" style="cursor:pointer">
+          <td>
+            <span class="id">INC-2C4BB8CDEC</span>
+            <div class="dim mono" style="font-size:10px">03 Mar 2010 · 13:00</div>
+          </td>
+          <td>
+            <div class="who"><span class="avatar">12</span>
+              <span>
+                <div>u12</div>
+                <div class="dim mono" style="font-size:10px">PC-u12</div>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:6px">
+              <span class="tag">Suspicious Web Activity</span>
+              
+            </div>
+          </td>
+          <td>
+            <div class="risk medium">
+              <span class="num">32</span>
+              <span class="bar"><i style="width:32.0%"></i></span>
+            </div>
+            <span class="pill med" style="margin-top:6px">Medium</span>
+          </td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">13:00 → 13:05</td>
+          <td>
+            <span class="pill neutral">New</span>
+            
+          </td>
+        </tr>
+      
+        <tr onclick="location.href='incident-INC-3C4BB8CDEC.html'" style="cursor:pointer">
+          <td>
+            <span class="id">INC-3C4BB8CDEC</span>
+            <div class="dim mono" style="font-size:10px">24 Mar 2010 · 13:00</div>
+          </td>
+          <td>
+            <div class="who"><span class="avatar">18</span>
+              <span>
+                <div>u18</div>
+                <div class="dim mono" style="font-size:10px">PC-u18</div>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:6px">
+              <span class="tag">Suspicious Web Activity</span>
+              
+            </div>
+          </td>
+          <td>
+            <div class="risk medium">
+              <span class="num">32</span>
+              <span class="bar"><i style="width:32.0%"></i></span>
+            </div>
+            <span class="pill med" style="margin-top:6px">Medium</span>
+          </td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">13:00 → 13:05</td>
+          <td>
+            <span class="pill neutral">New</span>
+            
+          </td>
+        </tr>
+      
+        <tr onclick="location.href='incident-INC-4C4BB8CDEC.html'" style="cursor:pointer">
+          <td>
+            <span class="id">INC-4C4BB8CDEC</span>
+            <div class="dim mono" style="font-size:10px">14 Apr 2010 · 13:00</div>
+          </td>
+          <td>
+            <div class="who"><span class="avatar">24</span>
+              <span>
+                <div>u24</div>
+                <div class="dim mono" style="font-size:10px">PC-u24</div>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:6px">
+              <span class="tag">Suspicious Web Activity</span>
+              
+            </div>
+          </td>
+          <td>
+            <div class="risk medium">
+              <span class="num">32</span>
+              <span class="bar"><i style="width:32.0%"></i></span>
+            </div>
+            <span class="pill med" style="margin-top:6px">Medium</span>
+          </td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">13:00 → 13:05</td>
+          <td>
+            <span class="pill neutral">New</span>
+            
+          </td>
+        </tr>
+      
+        <tr onclick="location.href='incident-INC-5C4BB8CDEC.html'" style="cursor:pointer">
+          <td>
+            <span class="id">INC-5C4BB8CDEC</span>
+            <div class="dim mono" style="font-size:10px">05 May 2010 · 13:00</div>
+          </td>
+          <td>
+            <div class="who"><span class="avatar">06</span>
+              <span>
+                <div>u06</div>
+                <div class="dim mono" style="font-size:10px">PC-u06</div>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:6px">
+              <span class="tag">Suspicious Web Activity</span>
+              
+            </div>
+          </td>
+          <td>
+            <div class="risk medium">
+              <span class="num">32</span>
+              <span class="bar"><i style="width:32.0%"></i></span>
+            </div>
+            <span class="pill med" style="margin-top:6px">Medium</span>
+          </td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">13:00 → 13:05</td>
+          <td>
+            <span class="pill neutral">New</span>
+            
+          </td>
+        </tr>
+      
+        <tr onclick="location.href='incident-INC-6C4BB8CDEC.html'" style="cursor:pointer">
+          <td>
+            <span class="id">INC-6C4BB8CDEC</span>
+            <div class="dim mono" style="font-size:10px">26 May 2010 · 13:00</div>
+          </td>
+          <td>
+            <div class="who"><span class="avatar">12</span>
+              <span>
+                <div>u12</div>
+                <div class="dim mono" style="font-size:10px">PC-u12</div>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:6px">
+              <span class="tag">Suspicious Web Activity</span>
+              
+            </div>
+          </td>
+          <td>
+            <div class="risk medium">
+              <span class="num">32</span>
+              <span class="bar"><i style="width:32.0%"></i></span>
+            </div>
+            <span class="pill med" style="margin-top:6px">Medium</span>
+          </td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">13:00 → 13:05</td>
+          <td>
+            <span class="pill neutral">New</span>
+            
+          </td>
+        </tr>
+      
+        <tr onclick="location.href='incident-INC-7C4BB8CDEC.html'" style="cursor:pointer">
+          <td>
+            <span class="id">INC-7C4BB8CDEC</span>
+            <div class="dim mono" style="font-size:10px">16 Jun 2010 · 13:00</div>
+          </td>
+          <td>
+            <div class="who"><span class="avatar">18</span>
+              <span>
+                <div>u18</div>
+                <div class="dim mono" style="font-size:10px">PC-u18</div>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:6px">
+              <span class="tag">Suspicious Web Activity</span>
+              
+            </div>
+          </td>
+          <td>
+            <div class="risk medium">
+              <span class="num">32</span>
+              <span class="bar"><i style="width:32.0%"></i></span>
+            </div>
+            <span class="pill med" style="margin-top:6px">Medium</span>
+          </td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">13:00 → 13:05</td>
+          <td>
+            <span class="pill neutral">New</span>
+            
+          </td>
+        </tr>
+      
+        <tr onclick="location.href='incident-INC-8C4BB8CDEC.html'" style="cursor:pointer">
+          <td>
+            <span class="id">INC-8C4BB8CDEC</span>
+            <div class="dim mono" style="font-size:10px">07 Jul 2010 · 13:00</div>
+          </td>
+          <td>
+            <div class="who"><span class="avatar">24</span>
+              <span>
+                <div>u24</div>
+                <div class="dim mono" style="font-size:10px">PC-u24</div>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:6px">
+              <span class="tag">Suspicious Web Activity</span>
+              
+            </div>
+          </td>
+          <td>
+            <div class="risk medium">
+              <span class="num">32</span>
+              <span class="bar"><i style="width:32.0%"></i></span>
+            </div>
+            <span class="pill med" style="margin-top:6px">Medium</span>
+          </td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">13:00 → 13:05</td>
+          <td>
+            <span class="pill neutral">New</span>
+            
+          </td>
+        </tr>
+      
+        <tr onclick="location.href='incident-INC-144B90B886.html'" style="cursor:pointer">
+          <td>
+            <span class="id">INC-144B90B886</span>
+            <div class="dim mono" style="font-size:10px">09 Feb 2010 · 11:28</div>
+          </td>
+          <td>
+            <div class="who"><span class="avatar">04</span>
+              <span>
+                <div>u04</div>
+                <div class="dim mono" style="font-size:10px">PC-u04</div>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:6px">
+              <span class="tag">Unusual USB Activity</span>
+              
+            </div>
+          </td>
+          <td>
+            <div class="risk medium">
+              <span class="num">25</span>
+              <span class="bar"><i style="width:25.0%"></i></span>
+            </div>
+            <span class="pill med" style="margin-top:6px">Medium</span>
+          </td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">11:28 → 11:28</td>
+          <td>
+            <span class="pill neutral">New</span>
+            
+          </td>
+        </tr>
+      
+        <tr onclick="location.href='incident-INC-244B90B886.html'" style="cursor:pointer">
+          <td>
+            <span class="id">INC-244B90B886</span>
+            <div class="dim mono" style="font-size:10px">02 Mar 2010 · 11:28</div>
+          </td>
+          <td>
+            <div class="who"><span class="avatar">10</span>
+              <span>
+                <div>u10</div>
+                <div class="dim mono" style="font-size:10px">PC-u10</div>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:6px">
+              <span class="tag">Unusual USB Activity</span>
+              
+            </div>
+          </td>
+          <td>
+            <div class="risk medium">
+              <span class="num">25</span>
+              <span class="bar"><i style="width:25.0%"></i></span>
+            </div>
+            <span class="pill med" style="margin-top:6px">Medium</span>
+          </td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">11:28 → 11:28</td>
+          <td>
+            <span class="pill neutral">New</span>
+            
+          </td>
+        </tr>
+      
+        <tr onclick="location.href='incident-INC-344B90B886.html'" style="cursor:pointer">
+          <td>
+            <span class="id">INC-344B90B886</span>
+            <div class="dim mono" style="font-size:10px">23 Mar 2010 · 11:28</div>
+          </td>
+          <td>
+            <div class="who"><span class="avatar">16</span>
+              <span>
+                <div>u16</div>
+                <div class="dim mono" style="font-size:10px">PC-u16</div>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:6px">
+              <span class="tag">Unusual USB Activity</span>
+              
+            </div>
+          </td>
+          <td>
+            <div class="risk medium">
+              <span class="num">25</span>
+              <span class="bar"><i style="width:25.0%"></i></span>
+            </div>
+            <span class="pill med" style="margin-top:6px">Medium</span>
+          </td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">11:28 → 11:28</td>
+          <td>
+            <span class="pill neutral">New</span>
+            
+          </td>
+        </tr>
+      
+        <tr onclick="location.href='incident-INC-544B90B886.html'" style="cursor:pointer">
+          <td>
+            <span class="id">INC-544B90B886</span>
+            <div class="dim mono" style="font-size:10px">04 May 2010 · 11:28</div>
+          </td>
+          <td>
+            <div class="who"><span class="avatar">04</span>
+              <span>
+                <div>u04</div>
+                <div class="dim mono" style="font-size:10px">PC-u04</div>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:6px">
+              <span class="tag">Unusual USB Activity</span>
+              
+            </div>
+          </td>
+          <td>
+            <div class="risk medium">
+              <span class="num">25</span>
+              <span class="bar"><i style="width:25.0%"></i></span>
+            </div>
+            <span class="pill med" style="margin-top:6px">Medium</span>
+          </td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">11:28 → 11:28</td>
+          <td>
+            <span class="pill neutral">New</span>
+            
+          </td>
+        </tr>
+      
+        <tr onclick="location.href='incident-INC-644B90B886.html'" style="cursor:pointer">
+          <td>
+            <span class="id">INC-644B90B886</span>
+            <div class="dim mono" style="font-size:10px">25 May 2010 · 11:28</div>
+          </td>
+          <td>
+            <div class="who"><span class="avatar">10</span>
+              <span>
+                <div>u10</div>
+                <div class="dim mono" style="font-size:10px">PC-u10</div>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:6px">
+              <span class="tag">Unusual USB Activity</span>
+              
+            </div>
+          </td>
+          <td>
+            <div class="risk medium">
+              <span class="num">25</span>
+              <span class="bar"><i style="width:25.0%"></i></span>
+            </div>
+            <span class="pill med" style="margin-top:6px">Medium</span>
+          </td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">11:28 → 11:28</td>
+          <td>
+            <span class="pill neutral">New</span>
+            
+          </td>
+        </tr>
+      
+        <tr onclick="location.href='incident-INC-744B90B886.html'" style="cursor:pointer">
+          <td>
+            <span class="id">INC-744B90B886</span>
+            <div class="dim mono" style="font-size:10px">15 Jun 2010 · 11:28</div>
+          </td>
+          <td>
+            <div class="who"><span class="avatar">16</span>
+              <span>
+                <div>u16</div>
+                <div class="dim mono" style="font-size:10px">PC-u16</div>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:6px">
+              <span class="tag">Unusual USB Activity</span>
+              
+            </div>
+          </td>
+          <td>
+            <div class="risk medium">
+              <span class="num">25</span>
+              <span class="bar"><i style="width:25.0%"></i></span>
+            </div>
+            <span class="pill med" style="margin-top:6px">Medium</span>
+          </td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">11:28 → 11:28</td>
+          <td>
+            <span class="pill neutral">New</span>
+            
+          </td>
+        </tr>
+      
+        <tr onclick="location.href='incident-INC-844B90B886.html'" style="cursor:pointer">
+          <td>
+            <span class="id">INC-844B90B886</span>
+            <div class="dim mono" style="font-size:10px">06 Jul 2010 · 11:28</div>
+          </td>
+          <td>
+            <div class="who"><span class="avatar">22</span>
+              <span>
+                <div>u22</div>
+                <div class="dim mono" style="font-size:10px">PC-u22</div>
+              </span>
+            </div>
+          </td>
+          <td>
+            <div class="row" style="gap:6px">
+              <span class="tag">Unusual USB Activity</span>
+              
+            </div>
+          </td>
+          <td>
+            <div class="risk medium">
+              <span class="num">25</span>
+              <span class="bar"><i style="width:25.0%"></i></span>
+            </div>
+            <span class="pill med" style="margin-top:6px">Medium</span>
+          </td>
+          <td class="mono" style="font-size:11.5px;color:#6a6a61">11:28 → 11:28</td>
+          <td>
+            <span class="pill neutral">New</span>
+            
+          </td>
+        </tr>
+      
+      
+    </tbody>
+  </table>
+</div>
+
+  </main>
+</div>
+
+<footer class="foot">
+  <span>UEBA-SIEM · analyst console · Flask · SQLite · Isolation Forest</span>
+  <span>generated by security.pipeline on security.simulation output (synthetic)</span>
+</footer>
+
+
+  
+
+
+<script src="assets/js/charts.js"></script>
+<script src="assets/js/ui.js"></script>
+
+
+<div style="position:fixed;left:0;right:0;bottom:0;z-index:80;background:#0e1116;color:#f2efe6;
+            font:600 11px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:uppercase;
+            padding:9px 16px;display:flex;justify-content:space-between;gap:12px">
+  <span>design demo · no backend, no database, no engine code</span>
+  <span>python · flask · sqlite · isolation forest</span>
+</div>
+<style>body{padding-bottom:38px}</style>
+</body>
+</html>

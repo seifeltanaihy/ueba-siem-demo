@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Engine & API · UEBA-SIEM</title>
+  <meta name="description" content="UEBA-SIEM detection console: behavioural baselines, weighted rules, correlated incidents.">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230e1116'/%3E%3Cpath d='M7 9h18M7 16h18M7 23h11' stroke='%23f2efe6' stroke-width='3'/%3E%3Cpath d='M24 21l3 3-3 3' stroke='%23ff4b26' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+</head>
+<body class="page-engine">
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-text"><strong>UEBA·SIEM</strong><span>detection console</span></span>
+    </a>
+
+    <nav class="nav">
+      <a class="nav-item " href="index.html"><span class="n">01</span>Overview</a>
+      <a class="nav-item " href="incidents.html"><span class="n">02</span>Incidents<span class="nav-count">53</span></a>
+      <a class="nav-item " href="users.html"><span class="n">03</span>Users</a>
+      <a class="nav-item " href="rules.html"><span class="n">04</span>Rules</a>
+      <a class="nav-item " href="evaluation.html"><span class="n">05</span>CERT results</a>
+      <a class="nav-item " href="model.html"><span class="n">06</span>AI model</a>
+      <a class="nav-item " href="security.html"><span class="n">07</span>Security</a>
+      <a class="nav-item is-active" href="engine.html"><span class="n">08</span>Engine &amp; API</a>
+    </nav>
+
+    <div class="tb-tools">
+      <form class="search" action="incidents.html" method="get" role="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+        <input class="search-input" type="search" name="q" placeholder="Search incident, user…" value="" aria-label="Search incidents">
+        <kbd>/</kbd>
+      </form>
+      <div class="clock" id="clock">--:--:--</div>
+      <div class="stamp">live</div>
+      <button class="nav-toggle" data-nav-toggle aria-label="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <section class="pagehead">
+    <div>
+      <div class="eyebrow">// engine · contract</div>
+      <h1>Engine &amp; API</h1>
+      What the dashboard reads, how it is produced, and the routes it exposes.
+    </div>
+    <div class="head-side">
+  <div class="head-stat"><div class="v">53</div><div class="k">in export</div></div>
+  <div class="head-stat"><div class="v">14</div><div class="k">rules</div></div>
+</div>
+  </section>
+
+  <main class="content">
+    
+<div class="grid grid-main">
+  <div class="stack">
+    <div class="panel reveal">
+      <div class="panel-head">
+        <div><div class="label">Pipeline</div><h3>Eight phases, one export</h3></div>
+        <span class="panel-note">14 rules · pure Python stdlib</span>
+      </div>
+      <div class="phases">
+        
+          <div class="phase">
+            <div class="num">01</div>
+            <div>
+              <div class="name">Log analysis</div>
+              <div class="desc">CERT-style logon, device and http readers; per-user statistics</div>
+            </div>
+          </div>
+        
+          <div class="phase">
+            <div class="num">02</div>
+            <div>
+              <div class="name">Detection</div>
+              <div class="desc">Login, USB, HTTP and multi-signal detectors against a 28-day baseline</div>
+            </div>
+          </div>
+        
+          <div class="phase">
+            <div class="num">03</div>
+            <div>
+              <div class="name">Attack simulation</div>
+              <div class="desc">Seeded simulator, six labeled scenarios for repeatable validation</div>
+            </div>
+          </div>
+        
+          <div class="phase">
+            <div class="num">04</div>
+            <div>
+              <div class="name">Rules &amp; risk scoring</div>
+              <div class="desc">Weighted rules to a 0-100 score with a reason for every point</div>
+            </div>
+          </div>
+        
+          <div class="phase">
+            <div class="num">05</div>
+            <div>
+              <div class="name">Event correlation</div>
+              <div class="desc">Same-user findings chained inside a 240-minute window</div>
+            </div>
+          </div>
+        
+          <div class="phase">
+            <div class="num">06</div>
+            <div>
+              <div class="name">Incident management</div>
+              <div class="desc">New / Investigating / Resolved, notes, actions, timeline, dedupe</div>
+            </div>
+          </div>
+        
+          <div class="phase">
+            <div class="num">07</div>
+            <div>
+              <div class="name">Response</div>
+              <div class="desc">Recommendations only; containment after analyst confirmation</div>
+            </div>
+          </div>
+        
+          <div class="phase">
+            <div class="num">08</div>
+            <div>
+              <div class="name">Integration &amp; tests</div>
+              <div class="desc">incidents.json contract, evaluation scripts, 16 unit tests</div>
+            </div>
+          </div>
+        
+      </div>
+    </div>
+
+    <div class="panel reveal">
+      <div class="panel-head">
+        <div><div class="label">Contract</div><h3>Incident export</h3></div>
+        <button class="btn btn-sm" data-copy="#contract">Copy</button>
+      </div>
+      <pre class="code" id="contract">{
+  "incident_id": "INC-EAF3BFB883",
+  "user": "u01",
+  "devices": ["PC-X99"],
+  "threat_types": ["Account Compromise", "Insider Threat", "..."],
+  "primary_threat": "Account Compromise",
+  "start_time": "2010-02-06T03:04:00",
+  "end_time": "2010-02-06T03:20:00",
+  "risk_score": 100.0,
+  "level": "Critical",
+  "reasons": [{"rule_id": "LOGIN_BRUTE_FORCE", "rule": "...", "points": 35,
+               "occurrences": 1, "example": "5 failed logons within 10 minutes"}],
+  "evidence_event_ids": ["E009042", "..."],
+  "status": "New",
+  "confirmed_compromise": false,
+  "notes": [], "actions_taken": [],
+  "timeline": [{"time": "...", "rule_id": "...", "device": "...", "summary": "...", "evidence": []}],
+  "recommended_actions": [{"action": "...", "auto_executed": false, "requires": "analyst approval"}]
+}</pre>
+      <div class="hint mt-2">The dashboard reads this file as-is. The Backend can store the same object and drive the lifecycle through the same transitions.</div>
+    </div>
+  </div>
+
+  <div class="stack">
+    <div class="panel reveal">
+      <div class="panel-head"><div><div class="label">Source</div><h3>Data in use</h3></div></div>
+      <dl class="kv">
+        <dt>Dataset</dt><dd>Demo corpus — engine simulator, 8 seeded runs</dd>
+        <dt>Incidents</dt><dd>53</dd>
+        <dt>Users</dt><dd>24</dd>
+        <dt>Engine</dt><dd>not detected</dd>
+        <dt>Export</dt><dd class="mono" style="font-size:11px">data/incidents.json</dd>
+        <dt>Store</dt><dd class="mono" style="font-size:11px">53 rows · 204 KB SQLite</dd>
+        <dt>Model</dt><dd>200 trees · 1202 user-days</dd>
+      </dl>
+      <div class="hint mt-2">Demo incidents come from 8 seeded simulator runs of the engine (6 labelled scenarios each), labelled synthetic in the UI. Users are the same 40 accounts the anomaly model scores, so the ML percentile lines up across pages.</div>
+    </div>
+
+    <div class="panel reveal">
+      <div class="panel-head"><div><div class="label">Live run</div><h3>Re-run the pipeline</h3></div></div>
+      <p class="hint">Runs the pipeline inside the project with the model attached
+        (<span class="mono">ml/pipeline_with_model.py</span> → <span class="mono">security.pipeline.analyze</span>),
+        writes the export and upserts it into SQLite. Analyst notes and statuses survive the re-import.</p>
+      <div class="hint" style="margin:8px 0">Static design demo: this action needs the Flask backend, so it is disabled here.</div>
+      
+        <div class="hint mt-1">Place <span class="mono">dashboard/</span> inside <span class="mono">ueba/</span> to enable this.</div>
+      
+    </div>
+
+    <div class="panel reveal">
+      <div class="panel-head"><div><div class="label">HTTP</div><h3>Routes</h3></div></div>
+      <div class="endpoint"><span class="method get">GET</span><span class="path">/</span><span class="d">overview</span></div>
+      <div class="endpoint"><span class="method get">GET</span><span class="path">/incidents</span><span class="d">queue + filters</span></div>
+      <div class="endpoint"><span class="method get">GET</span><span class="path">/incidents/&lt;id&gt;</span><span class="d">detail</span></div>
+      <div class="endpoint"><span class="method post">POST</span><span class="path">/incidents/&lt;id&gt;/status</span><span class="d">lifecycle</span></div>
+      <div class="endpoint"><span class="method post">POST</span><span class="path">/incidents/&lt;id&gt;/note</span><span class="d">analyst note</span></div>
+      <div class="endpoint"><span class="method post">POST</span><span class="path">/incidents/&lt;id&gt;/confirm</span><span class="d">confirm compromise</span></div>
+      <div class="endpoint"><span class="method get">GET</span><span class="path">/users</span><span class="d">risk profiles</span></div>
+      <div class="endpoint"><span class="method get">GET</span><span class="path">/rules</span><span class="d">rule catalogue</span></div>
+      <div class="endpoint"><span class="method get">GET</span><span class="path">/evaluation</span><span class="d">CERT results</span></div>
+      <div class="endpoint"><span class="method get">GET</span><span class="path">/model</span><span class="d">AI model card</span></div>
+      <div class="endpoint"><span class="method get">GET</span><span class="path">/security</span><span class="d">controls + self-check</span></div>
+      <div class="endpoint"><span class="method get">GET</span><span class="path">/api/summary</span><span class="d">JSON summary</span></div>
+      <div class="endpoint"><span class="method get">GET</span><span class="path">/api/model</span><span class="d">model metrics + scores</span></div>
+      <div class="endpoint"><span class="method get">GET</span><span class="path">/api/incidents/&lt;id&gt;</span><span class="d">JSON record</span></div>
+    </div>
+  </div>
+</div>
+
+  </main>
+</div>
+
+<footer class="foot">
+  <span>UEBA-SIEM · analyst console · Flask · SQLite · Isolation Forest</span>
+  <span>generated by security.pipeline on security.simulation output (synthetic)</span>
+</footer>
+
+
+  
+
+
+<script src="assets/js/charts.js"></script>
+<script src="assets/js/ui.js"></script>
+
+
+<div style="position:fixed;left:0;right:0;bottom:0;z-index:80;background:#0e1116;color:#f2efe6;
+            font:600 11px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:uppercase;
+            padding:9px 16px;display:flex;justify-content:space-between;gap:12px">
+  <span>design demo · no backend, no database, no engine code</span>
+  <span>python · flask · sqlite · isolation forest</span>
+</div>
+<style>body{padding-bottom:38px}</style>
+</body>
+</html>

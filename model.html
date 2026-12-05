@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI model · UEBA-SIEM</title>
+  <meta name="description" content="UEBA-SIEM detection console: behavioural baselines, weighted rules, correlated incidents.">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230e1116'/%3E%3Cpath d='M7 9h18M7 16h18M7 23h11' stroke='%23f2efe6' stroke-width='3'/%3E%3Cpath d='M24 21l3 3-3 3' stroke='%23ff4b26' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+</head>
+<body class="page-model">
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-text"><strong>UEBA·SIEM</strong><span>detection console</span></span>
+    </a>
+
+    <nav class="nav">
+      <a class="nav-item " href="index.html"><span class="n">01</span>Overview</a>
+      <a class="nav-item " href="incidents.html"><span class="n">02</span>Incidents<span class="nav-count">53</span></a>
+      <a class="nav-item " href="users.html"><span class="n">03</span>Users</a>
+      <a class="nav-item " href="rules.html"><span class="n">04</span>Rules</a>
+      <a class="nav-item " href="evaluation.html"><span class="n">05</span>CERT results</a>
+      <a class="nav-item is-active" href="model.html"><span class="n">06</span>AI model</a>
+      <a class="nav-item " href="security.html"><span class="n">07</span>Security</a>
+      <a class="nav-item " href="engine.html"><span class="n">08</span>Engine &amp; API</a>
+    </nav>
+
+    <div class="tb-tools">
+      <form class="search" action="incidents.html" method="get" role="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+        <input class="search-input" type="search" name="q" placeholder="Search incident, user…" value="" aria-label="Search incidents">
+        <kbd>/</kbd>
+      </form>
+      <div class="clock" id="clock">--:--:--</div>
+      <div class="stamp">live</div>
+      <button class="nav-toggle" data-nav-toggle aria-label="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <section class="pagehead">
+    <div>
+      <div class="eyebrow">// model · anomaly detection</div>
+      <h1>The model behind the score</h1>
+      An Isolation Forest trained on the log set, scored per user-day, reduced to a percentile the rule engine can act on.
+    </div>
+    <div class="head-side">
+  <div class="head-stat"><div class="v">200</div><div class="k">trees</div></div>
+  <div class="head-stat"><div class="v">15</div><div class="k">features</div></div>
+  <div class="head-stat"><div class="v">1202</div><div class="k">user-days</div></div>
+</div>
+  </section>
+
+  <main class="content">
+    
+
+<div class="kpi-grid" style="margin-top:0">
+  <div class="kpi" data-tilt style="--accent:#0c8f7e">
+    <div class="k">Recall @ 10</div>
+    <div class="v" data-count="100">0</div>
+    <div class="sub">8 of 8 injected users found</div>
+  </div>
+  <div class="kpi" data-tilt style="--accent:#1b45e0">
+    <div class="k">AUC</div>
+    <div class="v">1.000</div>
+    <div class="sub">user-level, 40 accounts</div>
+  </div>
+  <div class="kpi" data-tilt style="--accent:#e3a000">
+    <div class="k">Precision @ 10</div>
+    <div class="v" data-count="80">0</div>
+    <div class="sub">8 of the top 10 were real</div>
+  </div>
+  <div class="kpi" data-tilt style="--accent:#c81e3c">
+    <div class="k">Flag rate on clean data</div>
+    <div class="v" data-count="5.0">0</div>
+    <div class="sub">users above the 95th percentile, no attack present</div>
+  </div>
+</div>
+
+<div class="grid grid-main mt-3">
+  <div class="stack">
+    <div class="panel reveal">
+      <div class="panel-head">
+        <div><div class="label">How it scores</div><h3>Isolation, not classification</h3></div>
+        <span class="panel-note">Isolation Forest (Liu, Ting &amp; Zhou 2008), pure-Python implementation</span>
+      </div>
+      <div class="phases">
+        <div class="phase"><div class="num">01</div><div><div class="name">Build a sample per user-day</div>
+          <div class="desc">15 numbers per account per day: logons, off-hours activity, failed logons, machines touched, USB connects, HTTP volume, distinct domains, risky-site hits.</div></div></div>
+        <div class="phase"><div class="num">02</div><div><div class="name">Grow 200 random trees</div>
+          <div class="desc">Each tree splits a random feature at a random value. Unusual days end up alone after few splits, ordinary days need many.</div></div></div>
+        <div class="phase"><div class="num">03</div><div><div class="name">Score and rank</div>
+          <div class="desc">Path length becomes an anomaly score (0.4202 to 0.7114 here), the worst day becomes the user's score, and the score becomes a percentile over 40 accounts.</div></div></div>
+        <div class="phase"><div class="num">04</div><div><div class="name">Hand the percentile to the engine</div>
+          <div class="desc">At or above the 95th percentile the engine adds up to 20 points as an <span class="mono">AI_MODEL</span> reason. The model never decides alone and never executes anything.</div></div></div>
+      </div>
+    </div>
+
+    <div class="panel reveal mt-3">
+      <div class="panel-head">
+        <div><div class="label">Measured</div><h3>Controlled benchmark</h3></div>
+        <span class="panel-note">8 users attacked, 40 scored</span>
+      </div>
+      <p class="muted" style="max-width:74ch;margin:0 0 14px">
+        The bundled logs carry no ground-truth labels, so accuracy cannot be claimed from them.
+        Instead the check injects a documented campaign (4 nights of 01:00 logons from a new machine,
+        a USB connect carrying a file tree, and job-site / leak-site / cloud-storage visits) into
+        8 accounts, keeps the model trained on clean data, and measures where those
+        accounts land. Reproducible with <span class="mono">python ml/benchmark.py</span>.
+      </p>
+      <div class="chart-wrap"><canvas id="bench" data-height="240"></canvas></div>
+      <div class="table-wrap mt-2">
+        <table class="tbl">
+          <thead><tr><th>Measure</th><th>Value</th><th>How it was measured</th></tr></thead>
+          <tbody>
+            <tr><td>Recall @ 5</td><td class="mono">62.5%</td><td class="dim">5 of 8 attacked users in the top 5</td></tr>
+            <tr><td>Recall @ 10</td><td class="mono">100.0%</td><td class="dim">8 of 8 attacked users in the top 10</td></tr>
+            <tr><td>Precision @ 10</td><td class="mono">80.0%</td><td class="dim">8 of the 10 slots were attacked accounts</td></tr>
+            <tr><td>AUC (user level)</td><td class="mono">1.0</td><td class="dim">attacked vs untouched accounts, 40 samples</td></tr>
+            <tr><td>Mean score, attacked</td><td class="mono">0.748</td><td class="dim">worst-day score of the 8 attacked accounts</td></tr>
+            <tr><td>Mean score, untouched</td><td class="mono">0.6148</td><td class="dim">worst-day score of the other 32</td></tr>
+            <tr><td>Flag rate, clean run</td><td class="mono">5.0%</td><td class="dim">share above the 95th percentile with no attack present: u02, u05</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="dim mono mt-2" style="font-size:11px;line-height:1.7">
+        Caveat kept on the page on purpose: 8 positives out of 40 accounts is a small benchmark.
+        An AUC of 1.000 here means "no overlap in this sample", not "no false positives ever".
+        Percentiles are ranks, not probabilities.
+      </p>
+    </div>
+
+    <div class="panel reveal mt-3">
+      <div class="panel-head">
+        <div><div class="label">Explainability</div><h3>Where the trees split</h3></div>
+        <span class="panel-note">share of split decisions, sample-weighted</span>
+      </div>
+      <div class="chart-wrap"><canvas id="features" data-height="280"></canvas></div>
+    </div>
+  </div>
+
+  <div class="stack">
+    <div class="panel reveal">
+      <div class="panel-head"><div><div class="label">Training set</div><h3>What it learned from</h3></div></div>
+      <div class="kv">
+        <div><span>Logon rows</span><b>2,412</b></div>
+        <div><span>Device rows</span><b>92</b></div>
+        <div><span>HTTP rows</span><b>6,560</b></div>
+        <div><span>Accounts</span><b>40</b></div>
+        <div><span>Days</span><b>31</b></div>
+        <div><span>Window</span><b class="mono">2010-01-04 → 2010-02-12</b></div>
+        <div><span>Sample size</span><b>256</b></div>
+        <div><span>Inference deps</span><b>none (standard library only)</b></div>
+      </div>
+    </div>
+
+    <div class="panel reveal mt-3">
+      <div class="panel-head"><div><div class="label">Stability</div><h3>Same data, different seeds</h3></div></div>
+      <div class="kv">
+        <div><span>Seeds run</span><b class="mono">7 · 23 · 41</b></div>
+        <div><span>Mean percentile shift</span><b>6.62 pts</b></div>
+        <div><span>Worst case</span><b>17.5 pts</b></div>
+      </div>
+      <p class="dim" style="font-size:12px;margin:10px 0 0">A rank that moves this much between seeds is a lead, not a verdict. The rule score stays the primary signal.</p>
+    </div>
+
+    <div class="panel reveal mt-3">
+      <div class="panel-head">
+        <div><div class="label">Engine link</div><h3>What it changed</h3></div>
+        <span class="panel-note">same logs, model on vs off</span>
+      </div>
+      
+        <div class="kv">
+          <div><span>Incidents without model</span><b>6</b></div>
+          <div><span>Incidents with model</span><b>7</b></div>
+          <div><span>Raised by the model</span><b>1</b></div>
+          <div><span>Mean score</span><b>54.3 → 56.3</b></div>
+          <div><span>Incidents carrying AI_MODEL</span><b>3</b></div>
+        </div>
+        <div class="mt-2">
+          
+            <div class="reason" style="padding:8px 0">
+              <div class="reason-top">
+                <div><div class="reason-name mono" style="font-size:11px">INC-41352B4664</div></div>
+                <div class="reason-pts">67.0 → 87.0</div>
+              </div>
+            </div>
+          
+            <div class="reason" style="padding:8px 0">
+              <div class="reason-top">
+                <div><div class="reason-name mono" style="font-size:11px">INC-9F2F24F69F</div></div>
+                <div class="reason-pts">67.0 → 82.0</div>
+              </div>
+            </div>
+          
+        </div>
+      
+    </div>
+  </div>
+</div>
+
+<div class="panel reveal mt-3">
+  <div class="panel-head">
+    <div><div class="label">Accounts</div><h3>Highest anomaly percentiles</h3></div>
+    <span class="panel-note">worst day per account, with the features that drove it</span>
+  </div>
+  <div class="table-wrap">
+    <table class="tbl">
+      <thead><tr><th>User</th><th>Percentile</th><th>Anomaly score</th><th>Worst day</th><th>Drivers</th><th>Incidents</th></tr></thead>
+      <tbody>
+        
+          
+            <tr onclick="location.href='incidents.html?user=u02'" style="cursor:pointer">
+              <td><div class="who"><span class="avatar">02</span><span><div>u02</div><div class="dim mono" style="font-size:10px">Critical risk profile</div></span></div></td>
+              <td>
+                <div class="risk critical">
+                  <span class="num">100.0</span><span class="bar"><i style="width:100.0%"></i></span>
+                </div>
+              </td>
+              <td class="mono">0.7114</td>
+              <td class="mono" style="font-size:11.5px;color:#6a6a61">2010-02-08</td>
+              <td>
+                <div class="row" style="gap:5px;flex-wrap:wrap">
+                  
+                    <span class="tag">Hour of last logoff 17</span>
+                  
+                    <span class="tag">Hour of first logon 10</span>
+                  
+                    <span class="tag">HTTP requests 9</span>
+                  
+                    <span class="tag">Distinct domains 6</span>
+                  
+                </div>
+              </td>
+              <td class="mono">2</td>
+            </tr>
+          
+        
+          
+            <tr onclick="location.href='incidents.html?user=u05'" style="cursor:pointer">
+              <td><div class="who"><span class="avatar">05</span><span><div>u05</div><div class="dim mono" style="font-size:10px">High risk profile</div></span></div></td>
+              <td>
+                <div class="risk critical">
+                  <span class="num">97.5</span><span class="bar"><i style="width:97.5%"></i></span>
+                </div>
+              </td>
+              <td class="mono">0.6977</td>
+              <td class="mono" style="font-size:11.5px;color:#6a6a61">2010-02-10</td>
+              <td>
+                <div class="row" style="gap:5px;flex-wrap:wrap">
+                  
+                    <span class="tag">Hour of last logoff 17</span>
+                  
+                    <span class="tag">Hour of first logon 9</span>
+                  
+                    <span class="tag">HTTP requests 4</span>
+                  
+                    <span class="tag">Distinct domains 4</span>
+                  
+                </div>
+              </td>
+              <td class="mono">3</td>
+            </tr>
+          
+        
+          
+            <tr onclick="location.href='incidents.html?user=u21'" style="cursor:pointer">
+              <td><div class="who"><span class="avatar">21</span><span><div>u21</div><div class="dim mono" style="font-size:10px">Low risk profile</div></span></div></td>
+              <td>
+                <div class="risk critical">
+                  <span class="num">95.0</span><span class="bar"><i style="width:95.0%"></i></span>
+                </div>
+              </td>
+              <td class="mono">0.6901</td>
+              <td class="mono" style="font-size:11.5px;color:#6a6a61">2010-02-04</td>
+              <td>
+                <div class="row" style="gap:5px;flex-wrap:wrap">
+                  
+                    <span class="tag">Hour of last logoff 17</span>
+                  
+                    <span class="tag">Hour of first logon 10</span>
+                  
+                    <span class="tag">HTTP requests 7</span>
+                  
+                    <span class="tag">Distinct domains 5</span>
+                  
+                </div>
+              </td>
+              <td class="mono">3</td>
+            </tr>
+          
+        
+          
+            <tr onclick="location.href='incidents.html?user=u01'" style="cursor:pointer">
+              <td><div class="who"><span class="avatar">01</span><span><div>u01</div><div class="dim mono" style="font-size:10px">Critical risk profile</div></span></div></td>
+              <td>
+                <div class="risk high">
+                  <span class="num">92.5</span><span class="bar"><i style="width:92.5%"></i></span>
+                </div>
+              </td>
+              <td class="mono">0.6879</td>
+              <td class="mono" style="font-size:11.5px;color:#6a6a61">2010-02-06</td>
+              <td>
+                <div class="row" style="gap:5px;flex-wrap:wrap">
+                  
+                    <span class="tag">Hour of last logoff 17</span>
+                  
+                    <span class="tag">Failed logons 6</span>
+                  
+                    <span class="tag">Hour of first logon 3</span>
+                  
+                    <span class="tag">Logons in the day 1</span>
+                  
+                </div>
+              </td>
+              <td class="mono">3</td>
+            </tr>
+          
+        
+          
+            <tr onclick="location.href='incidents.html?user=u03'" style="cursor:pointer">
+              <td><div class="who"><span class="avatar">03</span><span><div>u03</div><div class="dim mono" style="font-size:10px">Low risk profile</div></span></div></td>
+              <td>
+                <div class="risk high">
+                  <span class="num">90.0</span><span class="bar"><i style="width:90.0%"></i></span>
+                </div>
+              </td>
+              <td class="mono">0.6603</td>
+              <td class="mono" style="font-size:11.5px;color:#6a6a61">2010-02-09</td>
+              <td>
+                <div class="row" style="gap:5px;flex-wrap:wrap">
+                  
+                    <span class="tag">Hour of last logoff 17</span>
+                  
+                    <span class="tag">HTTP requests 6</span>
+                  
+                    <span class="tag">Distinct domains 6</span>
+                  
+                    <span class="tag">HTTP requests per logon 3.0</span>
+                  
+                </div>
+              </td>
+              <td class="mono">2</td>
+            </tr>
+          
+        
+          
+            <tr onclick="location.href='incidents.html?user=u06'" style="cursor:pointer">
+              <td><div class="who"><span class="avatar">06</span><span><div>u06</div><div class="dim mono" style="font-size:10px">Low risk profile</div></span></div></td>
+              <td>
+                <div class="risk high">
+                  <span class="num">87.5</span><span class="bar"><i style="width:87.5%"></i></span>
+                </div>
+              </td>
+              <td class="mono">0.6571</td>
+              <td class="mono" style="font-size:11.5px;color:#6a6a61">2010-01-15</td>
+              <td>
+                <div class="row" style="gap:5px;flex-wrap:wrap">
+                  
+                    <span class="tag">Hour of last logoff 17</span>
+                  
+                    <span class="tag">Hour of first logon 8</span>
+                  
+                    <span class="tag">HTTP requests 3</span>
+                  
+                    <span class="tag">HTTP requests per logon 3.0</span>
+                  
+                </div>
+              </td>
+              <td class="mono">3</td>
+            </tr>
+          
+        
+          
+            <tr onclick="location.href='incidents.html?user=u09'" style="cursor:pointer">
+              <td><div class="who"><span class="avatar">09</span><span><div>u09</div><div class="dim mono" style="font-size:10px">Low risk profile</div></span></div></td>
+              <td>
+                <div class="risk high">
+                  <span class="num">82.5</span><span class="bar"><i style="width:82.5%"></i></span>
+                </div>
+              </td>
+              <td class="mono">0.6371</td>
+              <td class="mono" style="font-size:11.5px;color:#6a6a61">2010-01-25</td>
+              <td>
+                <div class="row" style="gap:5px;flex-wrap:wrap">
+                  
+                    <span class="tag">Hour of last logoff 17</span>
+                  
+                    <span class="tag">Hour of first logon 7</span>
+                  
+                    <span class="tag">HTTP requests 6</span>
+                  
+                    <span class="tag">Distinct domains 6</span>
+                  
+                </div>
+              </td>
+              <td class="mono">2</td>
+            </tr>
+          
+        
+          
+            <tr onclick="location.href='incidents.html?user=u23'" style="cursor:pointer">
+              <td><div class="who"><span class="avatar">23</span><span><div>u23</div><div class="dim mono" style="font-size:10px">High risk profile</div></span></div></td>
+              <td>
+                <div class="risk medium">
+                  <span class="num">77.5</span><span class="bar"><i style="width:77.5%"></i></span>
+                </div>
+              </td>
+              <td class="mono">0.6292</td>
+              <td class="mono" style="font-size:11.5px;color:#6a6a61">2010-02-06</td>
+              <td>
+                <div class="row" style="gap:5px;flex-wrap:wrap">
+                  
+                    <span class="tag">Hour of last logoff 17</span>
+                  
+                    <span class="tag">Hour of first logon 9</span>
+                  
+                    <span class="tag">Weekend day 1</span>
+                  
+                    <span class="tag">HTTP requests 1</span>
+                  
+                </div>
+              </td>
+              <td class="mono">2</td>
+            </tr>
+          
+        
+          
+            <tr onclick="location.href='incidents.html?user=u07'" style="cursor:pointer">
+              <td><div class="who"><span class="avatar">07</span><span><div>u07</div><div class="dim mono" style="font-size:10px">Critical risk profile</div></span></div></td>
+              <td>
+                <div class="risk medium">
+                  <span class="num">75.0</span><span class="bar"><i style="width:75.0%"></i></span>
+                </div>
+              </td>
+              <td class="mono">0.627</td>
+              <td class="mono" style="font-size:11.5px;color:#6a6a61">2010-01-05</td>
+              <td>
+                <div class="row" style="gap:5px;flex-wrap:wrap">
+                  
+                    <span class="tag">Hour of last logoff 17</span>
+                  
+                    <span class="tag">Hour of first logon 7</span>
+                  
+                    <span class="tag">HTTP requests 7</span>
+                  
+                    <span class="tag">HTTP requests per logon 7.0</span>
+                  
+                </div>
+              </td>
+              <td class="mono">2</td>
+            </tr>
+          
+        
+          
+            <tr onclick="location.href='incidents.html?user=u20'" style="cursor:pointer">
+              <td><div class="who"><span class="avatar">20</span><span><div>u20</div><div class="dim mono" style="font-size:10px">High risk profile</div></span></div></td>
+              <td>
+                <div class="risk medium">
+                  <span class="num">72.5</span><span class="bar"><i style="width:72.5%"></i></span>
+                </div>
+              </td>
+              <td class="mono">0.6228</td>
+              <td class="mono" style="font-size:11.5px;color:#6a6a61">2010-02-04</td>
+              <td>
+                <div class="row" style="gap:5px;flex-wrap:wrap">
+                  
+                    <span class="tag">Hour of last logoff 17</span>
+                  
+                    <span class="tag">Hour of first logon 10</span>
+                  
+                    <span class="tag">HTTP requests 7</span>
+                  
+                    <span class="tag">Distinct domains 5</span>
+                  
+                </div>
+              </td>
+              <td class="mono">2</td>
+            </tr>
+          
+        
+          
+            <tr onclick="location.href='incidents.html?user=u11'" style="cursor:pointer">
+              <td><div class="who"><span class="avatar">11</span><span><div>u11</div><div class="dim mono" style="font-size:10px">Critical risk profile</div></span></div></td>
+              <td>
+                <div class="risk medium">
+                  <span class="num">65.0</span><span class="bar"><i style="width:65.0%"></i></span>
+                </div>
+              </td>
+              <td class="mono">0.6149</td>
+              <td class="mono" style="font-size:11.5px;color:#6a6a61">2010-01-15</td>
+              <td>
+                <div class="row" style="gap:5px;flex-wrap:wrap">
+                  
+                    <span class="tag">Hour of last logoff 17</span>
+                  
+                    <span class="tag">Hour of first logon 7</span>
+                  
+                    <span class="tag">HTTP requests 3</span>
+                  
+                    <span class="tag">HTTP requests per logon 3.0</span>
+                  
+                </div>
+              </td>
+              <td class="mono">2</td>
+            </tr>
+          
+        
+          
+            <tr onclick="location.href='incidents.html?user=u18'" style="cursor:pointer">
+              <td><div class="who"><span class="avatar">18</span><span><div>u18</div><div class="dim mono" style="font-size:10px">Low risk profile</div></span></div></td>
+              <td>
+                <div class="risk medium">
+                  <span class="num">60.0</span><span class="bar"><i style="width:60.0%"></i></span>
+                </div>
+              </td>
+              <td class="mono">0.6107</td>
+              <td class="mono" style="font-size:11.5px;color:#6a6a61">2010-01-28</td>
+              <td>
+                <div class="row" style="gap:5px;flex-wrap:wrap">
+                  
+                    <span class="tag">Hour of last logoff 17</span>
+                  
+                    <span class="tag">HTTP requests 8</span>
+                  
+                    <span class="tag">HTTP requests per logon 8.0</span>
+                  
+                    <span class="tag">Hour of first logon 7</span>
+                  
+                </div>
+              </td>
+              <td class="mono">2</td>
+            </tr>
+          
+        
+          
+        
+          
+        
+          
+        
+          
+        
+          
+        
+          
+        
+          
+        
+          
+        
+          
+        
+          
+        
+          
+        
+          
+        
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="panel reveal mt-3">
+  <div class="panel-head"><div><div class="label">Honesty</div><h3>Limits of this model</h3></div></div>
+  <ul class="muted" style="max-width:88ch;line-height:1.75;margin:0;padding-left:18px">
+    <li>Unsupervised model: no ground-truth labels ship with the bundled logs, so quality is reported through a controlled injection benchmark rather than an accuracy claim.</li><li>Percentiles are ranks over the users present in the log set, not probabilities.</li><li>Training data here is the log set in sample_data (2412 logon / 92 device / 6560 http rows, 40 users, 31 days).</li>
+    <li>The model is trained on the log set in <span class="mono">sample_data</span>. Point it at a bigger export with <span class="mono">python ml/train.py --data /path/to/logs</span> and every number on this page is recomputed from that data.</li>
+    <li>It learns what is rare, not what is malicious. A new hire's first week looks rare; the rule engine still owns the blocklist and the severity decision.</li>
+  </ul>
+</div>
+
+  </main>
+</div>
+
+<footer class="foot">
+  <span>UEBA-SIEM · analyst console · Flask · SQLite · Isolation Forest</span>
+  <span>generated by security.pipeline on security.simulation output (synthetic)</span>
+</footer>
+
+
+  
+
+
+<script src="assets/js/charts.js"></script>
+<script src="assets/js/ui.js"></script>
+
+<script nonce="MCCWtk9kAI3QrF-g9LR8_Q">
+  const bench = [{"day": "2010-02-04", "score": 0.7502, "user": "u36"}, {"day": "2010-01-15", "score": 0.7493, "user": "u33"}, {"day": "2010-01-11", "score": 0.7493, "user": "u39"}, {"day": "2010-01-29", "score": 0.748, "user": "u12"}, {"day": "2010-02-03", "score": 0.748, "user": "u13"}, {"day": "2010-01-21", "score": 0.748, "user": "u30"}, {"day": "2010-01-19", "score": 0.748, "user": "u40"}, {"day": "2010-01-21", "score": 0.7427, "user": "u29"}, {"day": "2010-02-08", "score": 0.7114, "user": "u02"}, {"day": "2010-02-10", "score": 0.6977, "user": "u05"}];
+  const injected = ["u12", "u13", "u29", "u30", "u33", "u36", "u39", "u40"];
+  UEBACharts.bars(document.getElementById("bench"), {
+    height: 240,
+    labels: bench.map(r => r.user),
+    values: bench.map(r => +(r.score * 100).toFixed(1)),
+    colors: bench.map(r => injected.includes(r.user) ? "#c81e3c" : "#1b45e0")
+  });
+
+  const fu = [{"label": "Logons in the day", "name": "logon_count", "share": 2.5}, {"label": "Logons outside 08:00-18:00", "name": "offhours_logons", "share": 8.5}, {"label": "Weekend day", "name": "weekend", "share": 0.6}, {"label": "Failed logons", "name": "failed_logons", "share": 0.3}, {"label": "Distinct machines used", "name": "distinct_pcs", "share": 0.8}, {"label": "Hour of first logon", "name": "first_logon_hour", "share": 18.9}, {"label": "Hour of last logoff", "name": "last_logoff_hour", "share": 0.0}, {"label": "USB connects", "name": "device_connects", "share": 9.6}, {"label": "USB rows carrying a file tree", "name": "device_files_copied", "share": 0.0}, {"label": "HTTP requests", "name": "http_count", "share": 15.7}, {"label": "Distinct domains", "name": "distinct_domains", "share": 23.6}, {"label": "HTTP outside 08:00-18:00", "name": "offhours_http", "share": 1.0}, {"label": "Job / leak / storage / proxy hits", "name": "risky_http", "share": 0.9}, {"label": "Machine never used in the first week", "name": "new_pc", "share": 0.4}, {"label": "HTTP requests per logon", "name": "http_per_logon", "share": 17.0}];
+  UEBACharts.bars(document.getElementById("features"), {
+    height: 280,
+    labels: fu.map(f => f.name),
+    values: fu.map(f => f.share),
+    labelEvery: 1,
+    colors: fu.map(f => f.share > 10 ? "#1b45e0" : "#8d8d82")
+  });
+</script>
+
+
+<div style="position:fixed;left:0;right:0;bottom:0;z-index:80;background:#0e1116;color:#f2efe6;
+            font:600 11px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:uppercase;
+            padding:9px 16px;display:flex;justify-content:space-between;gap:12px">
+  <span>design demo · no backend, no database, no engine code</span>
+  <span>python · flask · sqlite · isolation forest</span>
+</div>
+<style>body{padding-bottom:38px}</style>
+</body>
+</html>

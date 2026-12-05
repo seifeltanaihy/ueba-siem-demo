@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>INC-EAF3BFB883 · UEBA-SIEM</title>
+  <meta name="description" content="UEBA-SIEM detection console: behavioural baselines, weighted rules, correlated incidents.">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230e1116'/%3E%3Cpath d='M7 9h18M7 16h18M7 23h11' stroke='%23f2efe6' stroke-width='3'/%3E%3Cpath d='M24 21l3 3-3 3' stroke='%23ff4b26' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+</head>
+<body class="page-incidents">
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-text"><strong>UEBA·SIEM</strong><span>detection console</span></span>
+    </a>
+
+    <nav class="nav">
+      <a class="nav-item " href="index.html"><span class="n">01</span>Overview</a>
+      <a class="nav-item is-active" href="incidents.html"><span class="n">02</span>Incidents<span class="nav-count">53</span></a>
+      <a class="nav-item " href="users.html"><span class="n">03</span>Users</a>
+      <a class="nav-item " href="rules.html"><span class="n">04</span>Rules</a>
+      <a class="nav-item " href="evaluation.html"><span class="n">05</span>CERT results</a>
+      <a class="nav-item " href="model.html"><span class="n">06</span>AI model</a>
+      <a class="nav-item " href="security.html"><span class="n">07</span>Security</a>
+      <a class="nav-item " href="engine.html"><span class="n">08</span>Engine &amp; API</a>
+    </nav>
+
+    <div class="tb-tools">
+      <form class="search" action="incidents.html" method="get" role="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+        <input class="search-input" type="search" name="q" placeholder="Search incident, user…" value="" aria-label="Search incidents">
+        <kbd>/</kbd>
+      </form>
+      <div class="clock" id="clock">--:--:--</div>
+      <div class="stamp">live</div>
+      <button class="nav-toggle" data-nav-toggle aria-label="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <section class="pagehead">
+    <div>
+      <div class="eyebrow">// incident INC-EAF3BFB883</div>
+      <h1>Account Compromise</h1>
+      
+    </div>
+    <div class="head-side">
+  <div class="head-stat"><div class="v">100</div><div class="k">risk score</div></div>
+  <div class="head-stat"><div class="v">Critical</div><div class="k">severity</div></div>
+  <div class="head-stat"><div class="v">New</div><div class="k">status</div></div>
+</div>
+  </section>
+
+  <main class="content">
+    
+<a class="link mono" style="font-size:11px" href="incidents.html">← back to queue</a>
+
+<section class="panel mt-1 reveal">
+  <div class="inc-head">
+    <div>
+      <div class="inc-id">INC-EAF3BFB883 · 06 Feb 2010 · 03:04</div>
+      <div class="inc-meta" style="margin-bottom:14px">
+        <span class="pill crit">Critical</span>
+        <span class="pill neutral">New</span>
+        
+        <span class="tag">u01</span>
+        <span class="tag">PC-u01</span>
+        <span class="pill info">ML p92.5</span>
+      </div>
+      <p class="muted mt-2" style="max-width:62ch">
+        7 weighted signals correlated inside a 240-minute window.
+        Every point below is traceable to a rule and to raw event ids.
+      </p>
+    </div>
+    <div class="gauge">
+      <canvas id="riskGauge" data-height="200"></canvas>
+      <div class="g-val">
+        <div class="n">100</div>
+        <div class="l">risk score</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="grid grid-main mt-2">
+  <div class="stack">
+    <div class="panel reveal">
+      <div class="panel-head">
+        <div><div class="label">Explainability</div><h3>Why this score</h3></div>
+        
+        <span class="panel-note">148 raw points · capped at 100</span>
+      </div>
+      
+        <div class="reason">
+          <div class="reason-top">
+            <div>
+              <div class="reason-name">Repeated failed logons</div>
+              <div class="reason-rule">LOGIN_BRUTE_FORCE</div>
+            </div>
+            <div class="reason-pts">+35</div>
+          </div>
+          <div class="reason-ex">5 failed logons within 10 minutes</div>
+          <div class="reason-bar"><i style="width:100.0%"></i></div>
+        </div>
+      
+        <div class="reason">
+          <div class="reason-top">
+            <div>
+              <div class="reason-name">Domain on trusted blocklist</div>
+              <div class="reason-rule">HTTP_BLOCKLISTED</div>
+            </div>
+            <div class="reason-pts">+30</div>
+          </div>
+          <div class="reason-ex">Visited blocklisted domain evil-c2.example</div>
+          <div class="reason-bar"><i style="width:85.71428571428571%"></i></div>
+        </div>
+      
+        <div class="reason">
+          <div class="reason-top">
+            <div>
+              <div class="reason-name">Login from device never used before</div>
+              <div class="reason-rule">LOGIN_NEW_DEVICE</div>
+            </div>
+            <div class="reason-pts">+20</div>
+          </div>
+          <div class="reason-ex">Device PC-X99 was never used by this user before</div>
+          <div class="reason-bar"><i style="width:57.14285714285714%"></i></div>
+        </div>
+      
+        <div class="reason">
+          <div class="reason-top">
+            <div>
+              <div class="reason-name">Suspicious login followed by risky web activity</div>
+              <div class="reason-rule">CHAIN_LOGIN_HTTP</div>
+            </div>
+            <div class="reason-pts">+20</div>
+          </div>
+          <div class="reason-ex">Suspicious login followed by risky web activity</div>
+          <div class="reason-bar"><i style="width:57.14285714285714%"></i></div>
+        </div>
+      
+        <div class="reason">
+          <div class="reason-top">
+            <div>
+              <div class="reason-name">Several different signals for one user in one incident</div>
+              <div class="reason-rule">INSIDER_MULTI_SIGNAL</div>
+            </div>
+            <div class="reason-pts">+20</div>
+          </div>
+          <div class="reason-ex">Signals in login, web for the same user within one window</div>
+          <div class="reason-bar"><i style="width:57.14285714285714%"></i></div>
+        </div>
+      
+        <div class="reason">
+          <div class="reason-top">
+            <div>
+              <div class="reason-name">Login at unusual hour for this user</div>
+              <div class="reason-rule">LOGIN_UNUSUAL_TIME</div>
+            </div>
+            <div class="reason-pts">+15</div>
+          </div>
+          <div class="reason-ex">Hour 03:00 is unusual for this user</div>
+          <div class="reason-bar"><i style="width:42.857142857142854%"></i></div>
+        </div>
+      
+        <div class="reason">
+          <div class="reason-top">
+            <div>
+              <div class="reason-name">Login outside working hours</div>
+              <div class="reason-rule">LOGIN_OFF_HOURS</div>
+            </div>
+            <div class="reason-pts">+8</div>
+          </div>
+          <div class="reason-ex">Logon at Sat 03:10 is outside working hours and off-hours work is not normal for this user</div>
+          <div class="reason-bar"><i style="width:22.857142857142858%"></i></div>
+        </div>
+      
+    </div>
+
+    <div class="panel reveal">
+      <div class="panel-head">
+        <div><div class="label">Chronology</div><h3>Correlated timeline</h3></div>
+        <span class="panel-note">06 Feb 2010 · 03:04 → 06 Feb 2010 · 03:20</span>
+      </div>
+      <div class="timeline">
+        
+      </div>
+    </div>
+
+    <div class="panel reveal">
+      <div class="panel-head">
+        <div><div class="label">Provenance</div><h3>Evidence event ids</h3></div>
+        <span class="panel-note">0 events</span>
+      </div>
+      <div class="row" style="gap:7px">
+        
+      </div>
+      <div class="hint mt-2">Ids resolve against the log rows the engine read (logon / device / http).</div>
+    </div>
+  </div>
+
+  <div class="stack">
+    <div class="panel reveal">
+      <div class="panel-head"><div><div class="label">Facts</div><h3>Entity &amp; window</h3></div></div>
+      <dl class="kv">
+        <dt>User</dt><dd><a class="link" href="incidents.html?user=u01">u01</a></dd>
+        <dt>Threats</dt><dd>Account Compromise, Insider Threat, Suspicious Web Activity, Suspicious Login</dd>
+        <dt>Devices</dt><dd>PC-u01</dd>
+        <dt>Start</dt><dd>06 Feb 2010 · 03:04</dd>
+        <dt>End</dt><dd>06 Feb 2010 · 03:20</dd>
+        <dt>Created</dt><dd>—</dd>
+      </dl>
+    </div>
+
+    <div class="panel reveal">
+      <div class="panel-head">
+        <div><div class="label">Response</div><h3>Recommended actions</h3></div>
+      </div>
+      
+        <div class="action-item">
+          <span class="ico">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          </span>
+          <div>
+            <div class="txt">Recommend step-up MFA for the next login</div>
+            <div class="req">NOT EXECUTED · requires analyst approval + identity integration</div>
+          </div>
+        </div>
+      
+        <div class="action-item">
+          <span class="ico">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          </span>
+          <div>
+            <div class="txt">Review the user&#39;s permissions and recent access</div>
+            <div class="req">NOT EXECUTED · requires analyst approval</div>
+          </div>
+        </div>
+      
+        <div class="action-item">
+          <span class="ico">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          </span>
+          <div>
+            <div class="txt">Review user permissions and recent data access</div>
+            <div class="req">NOT EXECUTED · requires analyst approval</div>
+          </div>
+        </div>
+      
+        <div class="action-item">
+          <span class="ico">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          </span>
+          <div>
+            <div class="txt">Open an investigation with HR/security policy</div>
+            <div class="req">NOT EXECUTED · requires analyst approval</div>
+          </div>
+        </div>
+      
+        <div class="action-item">
+          <span class="ico">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          </span>
+          <div>
+            <div class="txt">Review visited URLs with the analyst</div>
+            <div class="req">NOT EXECUTED · requires analyst approval</div>
+          </div>
+        </div>
+      
+        <div class="action-item">
+          <span class="ico">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          </span>
+          <div>
+            <div class="txt">Check the domain against the threat feed</div>
+            <div class="req">NOT EXECUTED · requires analyst approval</div>
+          </div>
+        </div>
+      
+        <div class="action-item">
+          <span class="ico">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          </span>
+          <div>
+            <div class="txt">Review the login with the user or their manager</div>
+            <div class="req">NOT EXECUTED · requires analyst approval</div>
+          </div>
+        </div>
+      
+        <div class="action-item">
+          <span class="ico">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          </span>
+          <div>
+            <div class="txt">Check other logins by this user in the last 24h</div>
+            <div class="req">NOT EXECUTED · requires analyst approval</div>
+          </div>
+        </div>
+      
+      <div class="hint">The engine recommends only. Containment needs analyst approval and an identity-provider integration.</div>
+    </div>
+
+    <div class="panel reveal">
+      <div class="panel-head"><div><div class="label">Lifecycle</div><h3>Analyst actions</h3></div></div>
+      <div class="hint" style="margin:8px 0">Static design demo: this action needs the Flask backend, so it is disabled here.</div>
+
+      <hr class="sep">
+
+      <div class="hint" style="margin:8px 0">Static design demo: this action needs the Flask backend, so it is disabled here.</div>
+
+      
+        <hr class="sep">
+        <div class="hint" style="margin:8px 0">Static design demo: this action needs the Flask backend, so it is disabled here.</div>
+      
+    </div>
+
+    <div class="panel reveal">
+      <div class="panel-head">
+        <div><div class="label">Log</div><h3>Notes &amp; actions</h3></div>
+        <span class="panel-note">0 entries</span>
+      </div>
+      
+      
+      <div class="empty">NO ANALYST ACTIVITY YET</div>
+
+      <div class="hint" style="margin:8px 0">Static design demo: this action needs the Flask backend, so it is disabled here.</div>
+    </div>
+
+    
+      <div class="panel reveal">
+        <div class="panel-head"><div><div class="label">History</div><h3>Other incidents · u01</h3></div></div>
+        <div class="stack">
+          
+            <a class="between" href="incident-INC-1AF3BFB883.html">
+              <span class="mono" style="font-size:11.5px;color:#1b45e0">INC-1AF3BFB883</span>
+              <span class="dim mono" style="font-size:10.5px">06 Feb 2010 · 03:04</span>
+              <span class="pill crit">100</span>
+            </a>
+          
+            <a class="between" href="incident-INC-5AF3BFB883.html">
+              <span class="mono" style="font-size:11.5px;color:#1b45e0">INC-5AF3BFB883</span>
+              <span class="dim mono" style="font-size:10.5px">01 May 2010 · 03:04</span>
+              <span class="pill crit">100</span>
+            </a>
+          
+        </div>
+      </div>
+    
+  </div>
+</div>
+
+  </main>
+</div>
+
+<footer class="foot">
+  <span>UEBA-SIEM · analyst console · Flask · SQLite · Isolation Forest</span>
+  <span>generated by security.pipeline on security.simulation output (synthetic)</span>
+</footer>
+
+
+  
+
+
+<script src="assets/js/charts.js"></script>
+<script src="assets/js/ui.js"></script>
+
+<script nonce="-zpnp7eC6JfZ7-UYkmV5KA">
+  UEBACharts.gauge(document.getElementById("riskGauge"), {
+    size: 200,
+    value: 100.0,
+    max: 100,
+    color: "#c81e3c",
+    color2: "#e4570b"
+  });
+</script>
+
+
+<div style="position:fixed;left:0;right:0;bottom:0;z-index:80;background:#0e1116;color:#f2efe6;
+            font:600 11px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:uppercase;
+            padding:9px 16px;display:flex;justify-content:space-between;gap:12px">
+  <span>design demo · no backend, no database, no engine code</span>
+  <span>python · flask · sqlite · isolation forest</span>
+</div>
+<style>body{padding-bottom:38px}</style>
+</body>
+</html>

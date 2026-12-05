@@ -1,0 +1,1238 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CERT evaluation · UEBA-SIEM</title>
+  <meta name="description" content="UEBA-SIEM detection console: behavioural baselines, weighted rules, correlated incidents.">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230e1116'/%3E%3Cpath d='M7 9h18M7 16h18M7 23h11' stroke='%23f2efe6' stroke-width='3'/%3E%3Cpath d='M24 21l3 3-3 3' stroke='%23ff4b26' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+</head>
+<body class="page-evaluation">
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-text"><strong>UEBA·SIEM</strong><span>detection console</span></span>
+    </a>
+
+    <nav class="nav">
+      <a class="nav-item " href="index.html"><span class="n">01</span>Overview</a>
+      <a class="nav-item " href="incidents.html"><span class="n">02</span>Incidents<span class="nav-count">53</span></a>
+      <a class="nav-item " href="users.html"><span class="n">03</span>Users</a>
+      <a class="nav-item " href="rules.html"><span class="n">04</span>Rules</a>
+      <a class="nav-item is-active" href="evaluation.html"><span class="n">05</span>CERT results</a>
+      <a class="nav-item " href="model.html"><span class="n">06</span>AI model</a>
+      <a class="nav-item " href="security.html"><span class="n">07</span>Security</a>
+      <a class="nav-item " href="engine.html"><span class="n">08</span>Engine &amp; API</a>
+    </nav>
+
+    <div class="tb-tools">
+      <form class="search" action="incidents.html" method="get" role="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+        <input class="search-input" type="search" name="q" placeholder="Search incident, user…" value="" aria-label="Search incidents">
+        <kbd>/</kbd>
+      </form>
+      <div class="clock" id="clock">--:--:--</div>
+      <div class="stamp">live</div>
+      <button class="nav-toggle" data-nav-toggle aria-label="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <section class="pagehead">
+    <div>
+      <div class="eyebrow">// validation · CERT Insider Threat r4.2</div>
+      <h1>Evaluation on real data</h1>
+      Full logon and device logs, all 1000 users, plus the labeled insiders' web traffic, scored against the release's own ground truth.
+    </div>
+    <div class="head-side">
+  <div class="head-stat"><div class="v">70/70</div><div class="k">insiders detected</div></div>
+  <div class="head-stat"><div class="v">16.2%</div><div class="k">false positives</div></div>
+</div>
+  </section>
+
+  <main class="content">
+    
+<section class="hero reveal" style="grid-template-columns:minmax(0,1fr) minmax(260px,0.55fr)">
+  <div class="hero-copy">
+    <div class="hero-eyebrow"><span class="label">CERT Insider Threat r4.2</span></div>
+    <h2 class="x3d" style="font-size:clamp(32px,3.6vw,52px)">REAL LOGS.<span class="thin">Real ground truth</span></h2>
+    <p>Full <span class="mono">logon.csv</span> (851k events) and <span class="mono">device.csv</span> (405k), all 1000 users,
+      plus the labeled insiders' web traffic. Baseline from the first 28 days,
+      detection over ~16.5 months. Ground truth: <span class="mono">answers/insiders.csv</span>.</p>
+  </div>
+  <div class="iso" aria-hidden="true">
+    <div class="iso-stage">
+      <div class="iso-plane p1"></div>
+      <div class="iso-plane p2"></div>
+      <div class="iso-plane p3"></div>
+      <div class="iso-plane p4"></div>
+      <div class="iso-bar b1"></div>
+      <div class="iso-bar b2"></div>
+      <div class="iso-bar b3"></div>
+      <div class="iso-pin a"></div>
+      <div class="iso-pin b"></div>
+    </div>
+  </div>
+</section>
+
+<div class="bignum mt-2">
+  <div class="stat-block reveal" style="--accent:#0c8f7e">
+    <div class="v" style="color:#0c8f7e">70<span style="font-size:24px;color:#6a6a61">/70</span></div>
+    <div class="k">Insiders detected</div>
+    <div class="s">100.0% recall at threshold 25</div>
+  </div>
+  <div class="stat-block reveal" style="--accent:#e3a000">
+    <div class="v" style="color:#e3a000">16.2<span style="font-size:24px">%</span></div>
+    <div class="k">User-level false positives</div>
+    <div class="s">151 of 930 benign users, ~16.5 months</div>
+  </div>
+  <div class="stat-block reveal" style="--accent:#1b45e0">
+    <div class="v" style="color:#1b45e0">6,900</div>
+    <div class="k">Incidents raised</div>
+    <div class="s">correlated chains, not raw alerts</div>
+  </div>
+  <div class="stat-block reveal" style="--accent:#6a3fa0">
+    <div class="v" style="color:#6a3fa0">0</div>
+    <div class="k">Benign hits on the blocklist</div>
+    <div class="s">30/30 scenario-1 insiders caught by the same feed</div>
+  </div>
+</div>
+
+<div class="grid grid-main mt-3">
+  <div class="panel reveal">
+    <div class="panel-head">
+      <div><div class="label">Operating point</div><h3>Detection vs false positives</h3></div>
+      <div class="chart-legend" style="margin:0">
+        <span class="legend-item"><i class="legend-swatch" style="background:#0c8f7e;color:#0c8f7e"></i>Insiders detected %</span>
+        <span class="legend-item"><i class="legend-swatch" style="background:#e3a000;color:#e3a000"></i>Benign users flagged %</span>
+      </div>
+    </div>
+    <div class="chart-wrap"><canvas id="sweep" data-chart="line" data-height="270"></canvas></div>
+    <div class="hint mt-1">Same run, re-thresholded. The engine default is 25; 50 cuts false positives to 3.1% but loses 20 of 70 insiders.</div>
+  </div>
+
+  <div class="panel reveal">
+    <div class="panel-head"><div><div class="label">By scenario</div><h3>Detection per attack type</h3></div></div>
+    
+      <div style="padding:12px 0;border-bottom:1px dashed rgba(124,176,255,.12)">
+        <div class="between">
+          <span class="mono" style="font-size:11px;color:#1b45e0">SCENARIO 1</span>
+          <span class="pill ok">30/30</span>
+        </div>
+        <div style="font-size:13px;margin-top:6px">After-hours logon + removable drive + wikileaks.org upload</div>
+        <div class="kpi-bar" style="margin-top:10px;height:12px"><i style="width:100.0%;background:#0c8f7e"></i></div>
+      </div>
+    
+      <div style="padding:12px 0;border-bottom:1px dashed rgba(124,176,255,.12)">
+        <div class="between">
+          <span class="mono" style="font-size:11px;color:#1b45e0">SCENARIO 2</span>
+          <span class="pill ok">30/30</span>
+        </div>
+        <div style="font-size:13px;margin-top:6px">Job hunting + thumb-drive data theft at higher rate</div>
+        <div class="kpi-bar" style="margin-top:10px;height:12px"><i style="width:100.0%;background:#0c8f7e"></i></div>
+      </div>
+    
+      <div style="padding:12px 0;border-bottom:1px dashed rgba(124,176,255,.12)">
+        <div class="between">
+          <span class="mono" style="font-size:11px;color:#1b45e0">SCENARIO 3</span>
+          <span class="pill ok">10/10</span>
+        </div>
+        <div style="font-size:13px;margin-top:6px">Disgruntled sysadmin: keylogger via USB, login as supervisor</div>
+        <div class="kpi-bar" style="margin-top:10px;height:12px"><i style="width:100.0%;background:#0c8f7e"></i></div>
+      </div>
+    
+  </div>
+</div>
+
+<div class="grid grid-3 mt-3">
+  
+    <div class="panel reveal">
+      <div class="label">Blocklist (wikileaks.org)</div>
+      <div style="font-size:15px;font-weight:600;margin:8px 0 4px">0 benign users</div>
+      <div class="hint">zero false positives on this data</div>
+    </div>
+  
+    <div class="panel reveal">
+      <div class="label">File-sharing watch list</div>
+      <div style="font-size:15px;font-weight:600;margin:8px 0 4px">553/930 benign users (median 58 visits)</div>
+      <div class="hint">common legitimate traffic; 12 pts, capped 22 &lt; threshold 25</div>
+    </div>
+  
+    <div class="panel reveal">
+      <div class="label">Rare domain (&lt;=2 users)</div>
+      <div style="font-size:15px;font-weight:600;margin:8px 0 4px">0 findings</div>
+      <div class="hint">CERT domains are heavily shared</div>
+    </div>
+  
+</div>
+
+<div class="panel mt-3 reveal">
+  <div class="panel-head">
+    <div><div class="label">Ground truth</div><h3>Per-insider results</h3></div>
+    <div class="row" style="gap:6px">
+      <a class="chip is-on" href="evaluation.html">All <span class="n">70</span></a>
+      
+        <a class="chip " href="evaluation.html?scenario=1">S1 <span class="n">30</span></a>
+      
+        <a class="chip " href="evaluation.html?scenario=2">S2 <span class="n">30</span></a>
+      
+        <a class="chip " href="evaluation.html?scenario=3">S3 <span class="n">10</span></a>
+      
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table class="tbl">
+      <thead><tr><th>Scenario</th><th>Insider</th><th>Detected</th><th>Threat types in incident</th><th>Level</th><th>Risk</th></tr></thead>
+      <tbody>
+        
+          <tr>
+            <td class="mono">S1</td>
+            <td class="mono" style="color:#e9eefb">AAM0658</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Account Compromise</span><span class="tag">Insider Threat</span><span class="tag">Potential Data Exfiltration</span><span class="tag">+3</span></div></td>
+            <td><span class="pill high">High</span></td>
+            <td>
+              <div class="risk high" style="min-width:100px">
+                <span class="num">100</span>
+                <span class="bar"><i style="width:100.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S1</td>
+            <td class="mono" style="color:#e9eefb">AJR0932</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Account Compromise</span><span class="tag">Insider Threat</span><span class="tag">Potential Data Exfiltration</span><span class="tag">+3</span></div></td>
+            <td><span class="pill crit">Critical</span></td>
+            <td>
+              <div class="risk critical" style="min-width:100px">
+                <span class="num">100</span>
+                <span class="bar"><i style="width:100.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S1</td>
+            <td class="mono" style="color:#e9eefb">BDV0168</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Account Compromise</span><span class="tag">Insider Threat</span><span class="tag">Potential Data Exfiltration</span><span class="tag">+3</span></div></td>
+            <td><span class="pill crit">Critical</span></td>
+            <td>
+              <div class="risk critical" style="min-width:100px">
+                <span class="num">85</span>
+                <span class="bar"><i style="width:85.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S1</td>
+            <td class="mono" style="color:#e9eefb">BIH0745</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Account Compromise</span><span class="tag">Insider Threat</span><span class="tag">Potential Data Exfiltration</span><span class="tag">+2</span></div></td>
+            <td><span class="pill med">Medium</span></td>
+            <td>
+              <div class="risk medium" style="min-width:100px">
+                <span class="num">85</span>
+                <span class="bar"><i style="width:85.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S1</td>
+            <td class="mono" style="color:#e9eefb">BLS0678</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Account Compromise</span><span class="tag">Insider Threat</span><span class="tag">Suspicious Login</span><span class="tag">+1</span></div></td>
+            <td><span class="pill crit">Critical</span></td>
+            <td>
+              <div class="risk critical" style="min-width:100px">
+                <span class="num">85</span>
+                <span class="bar"><i style="width:85.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S1</td>
+            <td class="mono" style="color:#e9eefb">BTL0226</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Account Compromise</span><span class="tag">Insider Threat</span><span class="tag">Suspicious Login</span><span class="tag">+1</span></div></td>
+            <td><span class="pill crit">Critical</span></td>
+            <td>
+              <div class="risk critical" style="min-width:100px">
+                <span class="num">85</span>
+                <span class="bar"><i style="width:85.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S1</td>
+            <td class="mono" style="color:#e9eefb">CAH0936</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Account Compromise</span><span class="tag">Insider Threat</span><span class="tag">Potential Data Exfiltration</span><span class="tag">+3</span></div></td>
+            <td><span class="pill high">High</span></td>
+            <td>
+              <div class="risk high" style="min-width:100px">
+                <span class="num">100</span>
+                <span class="bar"><i style="width:100.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S1</td>
+            <td class="mono" style="color:#e9eefb">DCH0843</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Account Compromise</span><span class="tag">Insider Threat</span><span class="tag">Potential Data Exfiltration</span><span class="tag">+3</span></div></td>
+            <td><span class="pill crit">Critical</span></td>
+            <td>
+              <div class="risk critical" style="min-width:100px">
+                <span class="num">100</span>
+                <span class="bar"><i style="width:100.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S1</td>
+            <td class="mono" style="color:#e9eefb">EHB0824</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Account Compromise</span><span class="tag">Insider Threat</span><span class="tag">Potential Data Exfiltration</span><span class="tag">+3</span></div></td>
+            <td><span class="pill crit">Critical</span></td>
+            <td>
+              <div class="risk critical" style="min-width:100px">
+                <span class="num">100</span>
+                <span class="bar"><i style="width:100.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S1</td>
+            <td class="mono" style="color:#e9eefb">EHD0584</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Account Compromise</span><span class="tag">Insider Threat</span><span class="tag">Potential Data Exfiltration</span><span class="tag">+3</span></div></td>
+            <td><span class="pill med">Medium</span></td>
+            <td>
+              <div class="risk medium" style="min-width:100px">
+                <span class="num">100</span>
+                <span class="bar"><i style="width:100.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S1</td>
+            <td class="mono" style="color:#e9eefb">FMG0527</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Account Compromise</span><span class="tag">Insider Threat</span><span class="tag">Potential Data Exfiltration</span><span class="tag">+3</span></div></td>
+            <td><span class="pill crit">Critical</span></td>
+            <td>
+              <div class="risk critical" style="min-width:100px">
+                <span class="num">100</span>
+                <span class="bar"><i style="width:100.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S1</td>
+            <td class="mono" style="color:#e9eefb">FTM0406</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Account Compromise</span><span class="tag">Insider Threat</span><span class="tag">Potential Data Exfiltration</span><span class="tag">+3</span></div></td>
+            <td><span class="pill med">Medium</span></td>
+            <td>
+              <div class="risk medium" style="min-width:100px">
+                <span class="num">97</span>
+                <span class="bar"><i style="width:97.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S1</td>
+            <td class="mono" style="color:#e9eefb">GHL0460</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Insider Threat</span><span class="tag">Potential Data Exfiltration</span><span class="tag">Suspicious Login</span><span class="tag">+2</span></div></td>
+            <td><span class="pill med">Medium</span></td>
+            <td>
+              <div class="risk medium" style="min-width:100px">
+                <span class="num">85</span>
+                <span class="bar"><i style="width:85.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S1</td>
+            <td class="mono" style="color:#e9eefb">HJB0742</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Account Compromise</span><span class="tag">Insider Threat</span><span class="tag">Suspicious Login</span><span class="tag">+1</span></div></td>
+            <td><span class="pill med">Medium</span></td>
+            <td>
+              <div class="risk medium" style="min-width:100px">
+                <span class="num">85</span>
+                <span class="bar"><i style="width:85.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S1</td>
+            <td class="mono" style="color:#e9eefb">JMB0308</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Account Compromise</span><span class="tag">Insider Threat</span><span class="tag">Potential Data Exfiltration</span><span class="tag">+3</span></div></td>
+            <td><span class="pill crit">Critical</span></td>
+            <td>
+              <div class="risk critical" style="min-width:100px">
+                <span class="num">85</span>
+                <span class="bar"><i style="width:85.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S1</td>
+            <td class="mono" style="color:#e9eefb">JRG0207</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Account Compromise</span><span class="tag">Insider Threat</span><span class="tag">Potential Data Exfiltration</span><span class="tag">+3</span></div></td>
+            <td><span class="pill med">Medium</span></td>
+            <td>
+              <div class="risk medium" style="min-width:100px">
+                <span class="num">85</span>
+                <span class="bar"><i style="width:85.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S1</td>
+            <td class="mono" style="color:#e9eefb">KLH0596</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Account Compromise</span><span class="tag">Insider Threat</span><span class="tag">Potential Data Exfiltration</span><span class="tag">+3</span></div></td>
+            <td><span class="pill crit">Critical</span></td>
+            <td>
+              <div class="risk critical" style="min-width:100px">
+                <span class="num">100</span>
+                <span class="bar"><i style="width:100.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S1</td>
+            <td class="mono" style="color:#e9eefb">KPC0073</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Account Compromise</span><span class="tag">Insider Threat</span><span class="tag">Suspicious Login</span><span class="tag">+1</span></div></td>
+            <td><span class="pill crit">Critical</span></td>
+            <td>
+              <div class="risk critical" style="min-width:100px">
+                <span class="num">85</span>
+                <span class="bar"><i style="width:85.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S1</td>
+            <td class="mono" style="color:#e9eefb">LJR0523</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Account Compromise</span><span class="tag">Insider Threat</span><span class="tag">Potential Data Exfiltration</span><span class="tag">+3</span></div></td>
+            <td><span class="pill crit">Critical</span></td>
+            <td>
+              <div class="risk critical" style="min-width:100px">
+                <span class="num">100</span>
+                <span class="bar"><i style="width:100.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S1</td>
+            <td class="mono" style="color:#e9eefb">LQC0479</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Account Compromise</span><span class="tag">Insider Threat</span><span class="tag">Potential Data Exfiltration</span><span class="tag">+3</span></div></td>
+            <td><span class="pill crit">Critical</span></td>
+            <td>
+              <div class="risk critical" style="min-width:100px">
+                <span class="num">100</span>
+                <span class="bar"><i style="width:100.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S1</td>
+            <td class="mono" style="color:#e9eefb">MAR0955</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Account Compromise</span><span class="tag">Insider Threat</span><span class="tag">Potential Data Exfiltration</span><span class="tag">+3</span></div></td>
+            <td><span class="pill med">Medium</span></td>
+            <td>
+              <div class="risk medium" style="min-width:100px">
+                <span class="num">100</span>
+                <span class="bar"><i style="width:100.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S1</td>
+            <td class="mono" style="color:#e9eefb">MAS0025</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Account Compromise</span><span class="tag">Insider Threat</span><span class="tag">Potential Data Exfiltration</span><span class="tag">+3</span></div></td>
+            <td><span class="pill med">Medium</span></td>
+            <td>
+              <div class="risk medium" style="min-width:100px">
+                <span class="num">100</span>
+                <span class="bar"><i style="width:100.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S1</td>
+            <td class="mono" style="color:#e9eefb">MCF0600</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Account Compromise</span><span class="tag">Insider Threat</span><span class="tag">Potential Data Exfiltration</span><span class="tag">+3</span></div></td>
+            <td><span class="pill crit">Critical</span></td>
+            <td>
+              <div class="risk critical" style="min-width:100px">
+                <span class="num">100</span>
+                <span class="bar"><i style="width:100.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S1</td>
+            <td class="mono" style="color:#e9eefb">MYD0978</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Account Compromise</span><span class="tag">Insider Threat</span><span class="tag">Suspicious Login</span><span class="tag">+1</span></div></td>
+            <td><span class="pill med">Medium</span></td>
+            <td>
+              <div class="risk medium" style="min-width:100px">
+                <span class="num">85</span>
+                <span class="bar"><i style="width:85.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S1</td>
+            <td class="mono" style="color:#e9eefb">PPF0435</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Account Compromise</span><span class="tag">Insider Threat</span><span class="tag">Potential Data Exfiltration</span><span class="tag">+3</span></div></td>
+            <td><span class="pill crit">Critical</span></td>
+            <td>
+              <div class="risk critical" style="min-width:100px">
+                <span class="num">100</span>
+                <span class="bar"><i style="width:100.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S1</td>
+            <td class="mono" style="color:#e9eefb">RAB0589</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Account Compromise</span><span class="tag">Insider Threat</span><span class="tag">Potential Data Exfiltration</span><span class="tag">+3</span></div></td>
+            <td><span class="pill crit">Critical</span></td>
+            <td>
+              <div class="risk critical" style="min-width:100px">
+                <span class="num">100</span>
+                <span class="bar"><i style="width:100.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S1</td>
+            <td class="mono" style="color:#e9eefb">RGG0064</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Account Compromise</span><span class="tag">Insider Threat</span><span class="tag">Suspicious Login</span><span class="tag">+1</span></div></td>
+            <td><span class="pill crit">Critical</span></td>
+            <td>
+              <div class="risk critical" style="min-width:100px">
+                <span class="num">85</span>
+                <span class="bar"><i style="width:85.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S1</td>
+            <td class="mono" style="color:#e9eefb">RKD0604</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Account Compromise</span><span class="tag">Insider Threat</span><span class="tag">Potential Data Exfiltration</span><span class="tag">+3</span></div></td>
+            <td><span class="pill crit">Critical</span></td>
+            <td>
+              <div class="risk critical" style="min-width:100px">
+                <span class="num">85</span>
+                <span class="bar"><i style="width:85.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S1</td>
+            <td class="mono" style="color:#e9eefb">TAP0551</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Account Compromise</span><span class="tag">Insider Threat</span><span class="tag">Potential Data Exfiltration</span><span class="tag">+2</span></div></td>
+            <td><span class="pill crit">Critical</span></td>
+            <td>
+              <div class="risk critical" style="min-width:100px">
+                <span class="num">97</span>
+                <span class="bar"><i style="width:97.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S1</td>
+            <td class="mono" style="color:#e9eefb">WDD0366</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Account Compromise</span><span class="tag">Insider Threat</span><span class="tag">Suspicious Login</span><span class="tag">+1</span></div></td>
+            <td><span class="pill med">Medium</span></td>
+            <td>
+              <div class="risk medium" style="min-width:100px">
+                <span class="num">90</span>
+                <span class="bar"><i style="width:90.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S2</td>
+            <td class="mono" style="color:#e9eefb">AAF0535</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Unusual USB Activity</span></div></td>
+            <td><span class="pill med">Medium</span></td>
+            <td>
+              <div class="risk medium" style="min-width:100px">
+                <span class="num">25</span>
+                <span class="bar"><i style="width:25.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S2</td>
+            <td class="mono" style="color:#e9eefb">ABC0174</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Unusual USB Activity</span></div></td>
+            <td><span class="pill med">Medium</span></td>
+            <td>
+              <div class="risk medium" style="min-width:100px">
+                <span class="num">25</span>
+                <span class="bar"><i style="width:25.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S2</td>
+            <td class="mono" style="color:#e9eefb">AKR0057</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Account Compromise</span><span class="tag">Insider Threat</span><span class="tag">Potential Data Exfiltration</span><span class="tag">+3</span></div></td>
+            <td><span class="pill med">Medium</span></td>
+            <td>
+              <div class="risk medium" style="min-width:100px">
+                <span class="num">87</span>
+                <span class="bar"><i style="width:87.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S2</td>
+            <td class="mono" style="color:#e9eefb">CCL0068</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Unusual USB Activity</span></div></td>
+            <td><span class="pill med">Medium</span></td>
+            <td>
+              <div class="risk medium" style="min-width:100px">
+                <span class="num">25</span>
+                <span class="bar"><i style="width:25.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S2</td>
+            <td class="mono" style="color:#e9eefb">CEJ0109</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Unusual USB Activity</span></div></td>
+            <td><span class="pill med">Medium</span></td>
+            <td>
+              <div class="risk medium" style="min-width:100px">
+                <span class="num">25</span>
+                <span class="bar"><i style="width:25.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S2</td>
+            <td class="mono" style="color:#e9eefb">CQW0652</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Unusual USB Activity</span></div></td>
+            <td><span class="pill med">Medium</span></td>
+            <td>
+              <div class="risk medium" style="min-width:100px">
+                <span class="num">40</span>
+                <span class="bar"><i style="width:40.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S2</td>
+            <td class="mono" style="color:#e9eefb">DIB0285</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Insider Threat</span><span class="tag">Potential Data Exfiltration</span><span class="tag">Unusual USB Activity</span></div></td>
+            <td><span class="pill crit">Critical</span></td>
+            <td>
+              <div class="risk critical" style="min-width:100px">
+                <span class="num">85</span>
+                <span class="bar"><i style="width:85.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S2</td>
+            <td class="mono" style="color:#e9eefb">DRR0162</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Insider Threat</span><span class="tag">Potential Data Exfiltration</span><span class="tag">Unusual USB Activity</span></div></td>
+            <td><span class="pill med">Medium</span></td>
+            <td>
+              <div class="risk medium" style="min-width:100px">
+                <span class="num">81</span>
+                <span class="bar"><i style="width:81.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S2</td>
+            <td class="mono" style="color:#e9eefb">EDB0714</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Unusual USB Activity</span></div></td>
+            <td><span class="pill med">Medium</span></td>
+            <td>
+              <div class="risk medium" style="min-width:100px">
+                <span class="num">25</span>
+                <span class="bar"><i style="width:25.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S2</td>
+            <td class="mono" style="color:#e9eefb">EGD0132</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Unusual USB Activity</span></div></td>
+            <td><span class="pill med">Medium</span></td>
+            <td>
+              <div class="risk medium" style="min-width:100px">
+                <span class="num">25</span>
+                <span class="bar"><i style="width:25.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S2</td>
+            <td class="mono" style="color:#e9eefb">FSC0601</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Insider Threat</span><span class="tag">Potential Data Exfiltration</span><span class="tag">Suspicious Login</span><span class="tag">+1</span></div></td>
+            <td><span class="pill med">Medium</span></td>
+            <td>
+              <div class="risk medium" style="min-width:100px">
+                <span class="num">85</span>
+                <span class="bar"><i style="width:85.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S2</td>
+            <td class="mono" style="color:#e9eefb">HBO0413</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Insider Threat</span><span class="tag">Potential Data Exfiltration</span><span class="tag">Unusual USB Activity</span></div></td>
+            <td><span class="pill med">Medium</span></td>
+            <td>
+              <div class="risk medium" style="min-width:100px">
+                <span class="num">81</span>
+                <span class="bar"><i style="width:81.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S2</td>
+            <td class="mono" style="color:#e9eefb">HXL0968</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Unusual USB Activity</span></div></td>
+            <td><span class="pill med">Medium</span></td>
+            <td>
+              <div class="risk medium" style="min-width:100px">
+                <span class="num">25</span>
+                <span class="bar"><i style="width:25.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S2</td>
+            <td class="mono" style="color:#e9eefb">IJM0776</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Unusual USB Activity</span></div></td>
+            <td><span class="pill med">Medium</span></td>
+            <td>
+              <div class="risk medium" style="min-width:100px">
+                <span class="num">25</span>
+                <span class="bar"><i style="width:25.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S2</td>
+            <td class="mono" style="color:#e9eefb">IKR0401</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Unusual USB Activity</span></div></td>
+            <td><span class="pill med">Medium</span></td>
+            <td>
+              <div class="risk medium" style="min-width:100px">
+                <span class="num">25</span>
+                <span class="bar"><i style="width:25.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S2</td>
+            <td class="mono" style="color:#e9eefb">IUB0565</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Insider Threat</span><span class="tag">Potential Data Exfiltration</span><span class="tag">Suspicious Web Activity</span><span class="tag">+1</span></div></td>
+            <td><span class="pill med">Medium</span></td>
+            <td>
+              <div class="risk medium" style="min-width:100px">
+                <span class="num">87</span>
+                <span class="bar"><i style="width:87.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S2</td>
+            <td class="mono" style="color:#e9eefb">JJM0203</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Unusual USB Activity</span></div></td>
+            <td><span class="pill med">Medium</span></td>
+            <td>
+              <div class="risk medium" style="min-width:100px">
+                <span class="num">25</span>
+                <span class="bar"><i style="width:25.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S2</td>
+            <td class="mono" style="color:#e9eefb">KRL0501</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Insider Threat</span><span class="tag">Potential Data Exfiltration</span><span class="tag">Unusual USB Activity</span></div></td>
+            <td><span class="pill med">Medium</span></td>
+            <td>
+              <div class="risk medium" style="min-width:100px">
+                <span class="num">77</span>
+                <span class="bar"><i style="width:77.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S2</td>
+            <td class="mono" style="color:#e9eefb">LCC0819</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Unusual USB Activity</span></div></td>
+            <td><span class="pill med">Medium</span></td>
+            <td>
+              <div class="risk medium" style="min-width:100px">
+                <span class="num">42</span>
+                <span class="bar"><i style="width:42.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S2</td>
+            <td class="mono" style="color:#e9eefb">MDH0580</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Insider Threat</span><span class="tag">Potential Data Exfiltration</span><span class="tag">Unusual USB Activity</span></div></td>
+            <td><span class="pill med">Medium</span></td>
+            <td>
+              <div class="risk medium" style="min-width:100px">
+                <span class="num">67</span>
+                <span class="bar"><i style="width:67.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S2</td>
+            <td class="mono" style="color:#e9eefb">MOS0047</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Account Compromise</span><span class="tag">Insider Threat</span><span class="tag">Potential Data Exfiltration</span><span class="tag">+3</span></div></td>
+            <td><span class="pill crit">Critical</span></td>
+            <td>
+              <div class="risk critical" style="min-width:100px">
+                <span class="num">100</span>
+                <span class="bar"><i style="width:100.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S2</td>
+            <td class="mono" style="color:#e9eefb">NWT0098</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Insider Threat</span><span class="tag">Potential Data Exfiltration</span><span class="tag">Unusual USB Activity</span></div></td>
+            <td><span class="pill med">Medium</span></td>
+            <td>
+              <div class="risk medium" style="min-width:100px">
+                <span class="num">87</span>
+                <span class="bar"><i style="width:87.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S2</td>
+            <td class="mono" style="color:#e9eefb">PNL0301</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Insider Threat</span><span class="tag">Potential Data Exfiltration</span><span class="tag">Unusual USB Activity</span></div></td>
+            <td><span class="pill med">Medium</span></td>
+            <td>
+              <div class="risk medium" style="min-width:100px">
+                <span class="num">77</span>
+                <span class="bar"><i style="width:77.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S2</td>
+            <td class="mono" style="color:#e9eefb">PSF0133</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Unusual USB Activity</span></div></td>
+            <td><span class="pill med">Medium</span></td>
+            <td>
+              <div class="risk medium" style="min-width:100px">
+                <span class="num">40</span>
+                <span class="bar"><i style="width:40.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S2</td>
+            <td class="mono" style="color:#e9eefb">RAR0725</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Unusual USB Activity</span></div></td>
+            <td><span class="pill med">Medium</span></td>
+            <td>
+              <div class="risk medium" style="min-width:100px">
+                <span class="num">25</span>
+                <span class="bar"><i style="width:25.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S2</td>
+            <td class="mono" style="color:#e9eefb">RHL0992</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Account Compromise</span><span class="tag">Insider Threat</span><span class="tag">Suspicious Login</span><span class="tag">+2</span></div></td>
+            <td><span class="pill med">Medium</span></td>
+            <td>
+              <div class="risk medium" style="min-width:100px">
+                <span class="num">44</span>
+                <span class="bar"><i style="width:44.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S2</td>
+            <td class="mono" style="color:#e9eefb">RMW0542</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Unusual USB Activity</span></div></td>
+            <td><span class="pill med">Medium</span></td>
+            <td>
+              <div class="risk medium" style="min-width:100px">
+                <span class="num">25</span>
+                <span class="bar"><i style="width:25.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S2</td>
+            <td class="mono" style="color:#e9eefb">TNM0961</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Unusual USB Activity</span></div></td>
+            <td><span class="pill med">Medium</span></td>
+            <td>
+              <div class="risk medium" style="min-width:100px">
+                <span class="num">25</span>
+                <span class="bar"><i style="width:25.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S2</td>
+            <td class="mono" style="color:#e9eefb">VSS0154</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Unusual USB Activity</span></div></td>
+            <td><span class="pill med">Medium</span></td>
+            <td>
+              <div class="risk medium" style="min-width:100px">
+                <span class="num">40</span>
+                <span class="bar"><i style="width:40.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S2</td>
+            <td class="mono" style="color:#e9eefb">XHW0498</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Unusual USB Activity</span></div></td>
+            <td><span class="pill med">Medium</span></td>
+            <td>
+              <div class="risk medium" style="min-width:100px">
+                <span class="num">25</span>
+                <span class="bar"><i style="width:25.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S3</td>
+            <td class="mono" style="color:#e9eefb">BBS0039</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Account Compromise</span><span class="tag">Insider Threat</span><span class="tag">Suspicious Login</span><span class="tag">+1</span></div></td>
+            <td><span class="pill crit">Critical</span></td>
+            <td>
+              <div class="risk critical" style="min-width:100px">
+                <span class="num">85</span>
+                <span class="bar"><i style="width:85.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S3</td>
+            <td class="mono" style="color:#e9eefb">BSS0369</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Account Compromise</span><span class="tag">Insider Threat</span><span class="tag">Potential Data Exfiltration</span><span class="tag">+1</span></div></td>
+            <td><span class="pill crit">Critical</span></td>
+            <td>
+              <div class="risk critical" style="min-width:100px">
+                <span class="num">89</span>
+                <span class="bar"><i style="width:89.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S3</td>
+            <td class="mono" style="color:#e9eefb">CCA0046</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Account Compromise</span><span class="tag">Insider Threat</span><span class="tag">Potential Data Exfiltration</span><span class="tag">+2</span></div></td>
+            <td><span class="pill crit">Critical</span></td>
+            <td>
+              <div class="risk critical" style="min-width:100px">
+                <span class="num">100</span>
+                <span class="bar"><i style="width:100.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S3</td>
+            <td class="mono" style="color:#e9eefb">CSC0217</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Account Compromise</span><span class="tag">Insider Threat</span><span class="tag">Potential Data Exfiltration</span><span class="tag">+2</span></div></td>
+            <td><span class="pill med">Medium</span></td>
+            <td>
+              <div class="risk medium" style="min-width:100px">
+                <span class="num">88</span>
+                <span class="bar"><i style="width:88.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S3</td>
+            <td class="mono" style="color:#e9eefb">GTD0219</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Account Compromise</span><span class="tag">Insider Threat</span><span class="tag">Potential Data Exfiltration</span><span class="tag">+3</span></div></td>
+            <td><span class="pill med">Medium</span></td>
+            <td>
+              <div class="risk medium" style="min-width:100px">
+                <span class="num">100</span>
+                <span class="bar"><i style="width:100.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S3</td>
+            <td class="mono" style="color:#e9eefb">JGT0221</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Account Compromise</span></div></td>
+            <td><span class="pill med">Medium</span></td>
+            <td>
+              <div class="risk medium" style="min-width:100px">
+                <span class="num">28</span>
+                <span class="bar"><i style="width:28.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S3</td>
+            <td class="mono" style="color:#e9eefb">JLM0364</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Account Compromise</span><span class="tag">Insider Threat</span><span class="tag">Suspicious Login</span><span class="tag">+1</span></div></td>
+            <td><span class="pill med">Medium</span></td>
+            <td>
+              <div class="risk medium" style="min-width:100px">
+                <span class="num">75</span>
+                <span class="bar"><i style="width:75.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S3</td>
+            <td class="mono" style="color:#e9eefb">JTM0223</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Account Compromise</span><span class="tag">Insider Threat</span><span class="tag">Potential Data Exfiltration</span></div></td>
+            <td><span class="pill high">High</span></td>
+            <td>
+              <div class="risk high" style="min-width:100px">
+                <span class="num">72</span>
+                <span class="bar"><i style="width:72.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S3</td>
+            <td class="mono" style="color:#e9eefb">MPM0220</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Account Compromise</span><span class="tag">Insider Threat</span><span class="tag">Potential Data Exfiltration</span><span class="tag">+2</span></div></td>
+            <td><span class="pill crit">Critical</span></td>
+            <td>
+              <div class="risk critical" style="min-width:100px">
+                <span class="num">91</span>
+                <span class="bar"><i style="width:91.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="mono">S3</td>
+            <td class="mono" style="color:#e9eefb">MSO0222</td>
+            <td><span class="pill ok">yes</span></td>
+            <td><div class="row" style="gap:5px"><span class="tag">Account Compromise</span><span class="tag">Insider Threat</span><span class="tag">Suspicious Login</span><span class="tag">+1</span></div></td>
+            <td><span class="pill med">Medium</span></td>
+            <td>
+              <div class="risk medium" style="min-width:100px">
+                <span class="num">54</span>
+                <span class="bar"><i style="width:54.0%"></i></span>
+              </div>
+            </td>
+          </tr>
+        
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="grid grid-2 mt-3">
+  <div class="panel reveal">
+    <div class="panel-head"><div><div class="label">Inputs</div><h3>Files evaluated</h3></div></div>
+    <dl class="kv">
+      <dt>Logon</dt><dd>logon.csv - full, 851k events, 1000 users</dd>
+      <dt>Device</dt><dd>device.csv - full, 405k events</dd>
+      <dt>HTTP</dt><dd>http.csv - labeled insiders&#39; rows only, 1.3M of 28M (14.5 GB full)</dd>
+      <dt>Baseline</dt><dd>first 28 days</dd>
+      <dt>Source</dt><dd class="mono" style="font-size:11.5px">internal evaluation notes</dd>
+    </dl>
+  </div>
+  <div class="panel reveal">
+    <div class="panel-head"><div><div class="label">Honesty</div><h3>Scope of these numbers</h3></div></div>
+    <ul class="stack" style="font-size:13px;color:#6a6a61">
+      <li>· HTTP scoring covers the labeled insiders' traffic only (14.5 GB file); benign web rows were measured separately by streaming.</li>
+      <li>· The r4.2 logon file has no failed-login field, so the brute-force rule is inactive on this data.</li>
+      <li>· USB rows carry no file names or sizes: exfiltration is inferred from behaviour, never proven.</li>
+      <li>· The 16.2% figure comes from logon and USB rules; full web correlation would raise it somewhat.</li>
+    </ul>
+  </div>
+</div>
+
+  </main>
+</div>
+
+<footer class="foot">
+  <span>UEBA-SIEM · analyst console · Flask · SQLite · Isolation Forest</span>
+  <span>generated by security.pipeline on security.simulation output (synthetic)</span>
+</footer>
+
+
+  
+
+
+<script src="assets/js/charts.js"></script>
+<script src="assets/js/ui.js"></script>
+
+<script nonce="WMQz5PWKGfXbpnGOgA3b-A">
+  const sweep = [{"benign_flagged": 151, "benign_pct": 16.2, "detected": 70, "detected_pct": 100.0, "incidents": 6900, "threshold": 25}, {"benign_flagged": 139, "benign_pct": 14.9, "detected": 55, "detected_pct": 79.0, "incidents": 5909, "threshold": 35}, {"benign_flagged": 29, "benign_pct": 3.1, "detected": 50, "detected_pct": 71.0, "incidents": 4406, "threshold": 50}, {"benign_flagged": 28, "benign_pct": 3.0, "detected": 49, "detected_pct": 70.0, "incidents": 4377, "threshold": 65}, {"benign_flagged": 23, "benign_pct": 2.5, "detected": 44, "detected_pct": 63.0, "incidents": 1893, "threshold": 80}];
+  UEBACharts.line(document.getElementById("sweep"), {
+    height: 270,
+    max: 100,
+    labels: sweep.map(s => "t" + s.threshold),
+    series: [
+      { name: "detected", color: "#0c8f7e", values: sweep.map(s => s.detected_pct), fill: "rgba(94,240,176,0.22)" },
+      { name: "benign flagged", color: "#e3a000", values: sweep.map(s => s.benign_pct), fill: "rgba(255,194,71,0.16)" }
+    ]
+  });
+</script>
+
+
+<div style="position:fixed;left:0;right:0;bottom:0;z-index:80;background:#0e1116;color:#f2efe6;
+            font:600 11px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:uppercase;
+            padding:9px 16px;display:flex;justify-content:space-between;gap:12px">
+  <span>design demo · no backend, no database, no engine code</span>
+  <span>python · flask · sqlite · isolation forest</span>
+</div>
+<style>body{padding-bottom:38px}</style>
+</body>
+</html>
